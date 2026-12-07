@@ -52,6 +52,7 @@ test.describe('access and navigation', () => {
     await expect(
       page.getByRole('heading', { name: 'Process overview: what the application is for' }),
     ).toBeVisible();
+    await expect(page.locator('article table')).toBeVisible();
     await page.getByRole('link', { name: 'Auditor (your role)' }).click();
     await expect(page.getByRole('heading', { name: 'Guide: Auditor' })).toBeVisible();
     const img = page.locator('article img').first();

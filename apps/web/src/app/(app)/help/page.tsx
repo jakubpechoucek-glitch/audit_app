@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { PageHeader } from '@/components/common';
 import { useMe } from '@/lib/auth';
 
@@ -41,7 +42,15 @@ function Guide({ file }: { file: string }) {
   return (
     <article className="max-w-3xl space-y-3 text-sm leading-relaxed">
       <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
         components={{
+          table: (p) => (
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left text-xs" {...p} />
+            </div>
+          ),
+          th: (p) => <th className="border border-slate-300 bg-slate-100 px-2 py-1 font-semibold" {...p} />,
+          td: (p) => <td className="border border-slate-300 px-2 py-1 align-top" {...p} />,
           h1: (p) => <h2 className="text-xl font-semibold" {...p} />,
           h2: (p) => <h3 className="mt-6 text-lg font-semibold" {...p} />,
           h3: (p) => <h4 className="mt-4 font-semibold" {...p} />,
