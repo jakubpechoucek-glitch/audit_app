@@ -14,3 +14,16 @@
 6. **Go-live gates**: business approves a real scoring rule set (DEMO sets are blocked for production cycles), role mapping,
    retention rules and the approval workflow; complete [business-confirmations](business-confirmations.md).
 7. **Rollback**: migrations are forward-only; roll back by restoring the pre-release backup ([backup-restore](backup-restore.md)).
+
+## Render (demo / evaluation only)
+
+`render.yaml` is a Blueprint for a **demo with fictional data**: Postgres (`basic-256mb`), `audit-api` and `audit-web` (Docker, free plan –
+they sleep when idle and cold-start in about a minute). `infra/docker/render-start.sh` creates the least-privilege `audit_app` role from
+the single owner login Render provides, runs migrations, loads reference + demo data and starts the API.
+
+Limits: `AUTH_MODE=dev` means anyone with the web URL can sign in as any demo user – keep the URL private and never load real data.
+Evidence files use ephemeral disk (`/tmp`) and vanish on restart. For a production-like setup use a paid plan, `AUTH_MODE=oidc`,
+S3 storage, Redis/BullMQ and ClamAV as described above.
+
+Steps: Render dashboard → New → Blueprint → pick this repository and branch → apply. After the first deploy set `WEB_ORIGIN` on
+`audit-api` to the `https://…onrender.com` URL of `audit-web`.

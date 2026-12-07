@@ -1,0 +1,56 @@
+# Render Blueprint – DEMO / EVALUATION deployment with FICTIONAL data only.
+# AUTH_MODE=dev means anyone who can open the web URL can sign in as any demo user. Do not load real data here and do not
+# treat this as production (production needs AUTH_MODE=oidc, approved scoring rules, see docs/deployment.md).
+databases:
+  - name: audit-db
+    plan: basic-256mb
+    region: frankfurt
+    databaseName: audit
+    user: audit_owner
+
+services:
+  - type: web
+    name: audit-api
+    runtime: docker
+    region: frankfurt
+    plan: free
+    dockerfilePath: ./infra/docker/api.Dockerfile
+    dockerContext: .
+    dockerCommand: sh /app/render-start.sh
+    healthCheckPath: /api/health/live
+    envVars:
+      - key: APP_ENV
+        value: development
+      - key: AUTH_MODE
+        value: dev
+      - key: SEED_DEMO
+        value: 'true'
+      - key: PORT
+        value: '4000'
+      - key: COOKIE_SECURE
+        value: 'true'
+      - key: QUEUE_DRIVER
+        value: inline
+      - key: STORAGE_DRIVER
+        value: fs
+      - key: FS_STORAGE_PATH
+        value: /tmp/evidence # ephemeral: files are lost on restart (demo only)
+      - key: MIGRATION_DATABASE_URL
+        fromDatabase: { name: audit-db, property: connectionString }
+      - key: APP_DB_PASSWORD
+        generateValue: true
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: WEB_ORIGIN
+        sync: false # set to the https URL of audit-web after the first deploy
+
+  - type: web
+    name: audit-web
+    runtime: docker
+    region: frankfurt
+    plan: free
+    dockerfilePath: ./infra/docker/web.Dockerfile
+    dockerContext: .
+    envVars:
+      - key: API_HOSTPORT
+        fromService: { type: web, name: audit-api, property: hostport }

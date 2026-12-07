@@ -1,4 +1,6 @@
-const API_URL = process.env.API_URL || 'http://localhost:4000';
+const API_URL =
+  process.env.API_URL ||
+  (process.env.API_HOSTPORT ? `http://${process.env.API_HOSTPORT}` : 'http://localhost:4000');
 const isDev = process.env.NODE_ENV !== 'production';
 
 // NOTE: Next.js App Router emits inline bootstrap scripts, so script-src needs 'unsafe-inline' unless a per-request nonce

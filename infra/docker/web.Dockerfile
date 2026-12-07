@@ -3,8 +3,9 @@ FROM node:22-alpine AS build
 RUN corepack enable
 WORKDIR /repo
 # The /api rewrite target is resolved at build time.
-ARG API_URL=http://api:4000
-ENV API_URL=$API_URL NEXT_TELEMETRY_DISABLED=1
+ARG API_URL=
+ARG API_HOSTPORT=
+ENV API_URL=$API_URL API_HOSTPORT=$API_HOSTPORT NEXT_TELEMETRY_DISABLED=1
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json tsconfig.base.json ./
 COPY apps/web/package.json apps/web/
 COPY packages/ui/package.json packages/ui/

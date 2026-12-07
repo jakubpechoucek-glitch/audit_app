@@ -21,6 +21,7 @@ RUN addgroup -S app && adduser -S app -G app
 WORKDIR /app
 COPY --from=build /out/ ./
 COPY infra/migrations /app/migrations
+COPY infra/docker/render-start.sh /app/render-start.sh
 USER app
 EXPOSE 4000
 HEALTHCHECK --interval=15s --timeout=3s --retries=5 CMD wget -qO- http://127.0.0.1:4000/api/health/live || exit 1
