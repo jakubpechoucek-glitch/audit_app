@@ -72,5 +72,5 @@ pnpm openapi                     # regenerates docs/openapi.json
 
 Not exercised in the authoring environment: Docker/compose builds, BullMQ/Redis, S3/MinIO storage, ClamAV scanner and the AI
 `mock` provider path (code and config exist; only the inline queue, filesystem storage and built-in EICAR scanner are covered by
-automated tests). The web app has been smoke-tested with Playwright against seeded data but has no automated UI test suite.
+automated tests). The web app is covered by 13 Playwright tests (`pnpm --filter @audit/web e2e`, after `bash scripts/e2e-prepare.sh`).
 Details: [requirements-traceability](docs/requirements-traceability.md).

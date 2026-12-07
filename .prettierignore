@@ -4,3 +4,5 @@ dist
 coverage
 pnpm-lock.yaml
 docs/openapi.json
+apps/web/playwright-report
+apps/web/test-results

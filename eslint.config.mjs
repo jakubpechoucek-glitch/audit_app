@@ -9,6 +9,8 @@ export default tseslint.config(
       '**/node_modules/**',
       '**/coverage/**',
       'references/**',
+      '**/playwright-report/**',
+      '**/test-results/**',
       'apps/web/next-env.d.ts',
     ],
   },

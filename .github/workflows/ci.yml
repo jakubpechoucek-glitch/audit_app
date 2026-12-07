@@ -28,6 +28,18 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm --filter @audit/api test:coverage
       - run: pnpm build
+      - name: UI end-to-end tests (Playwright)
+        run: |
+          pnpm --filter @audit/web exec playwright install --with-deps chromium
+          PGHOST=localhost PGUSER=postgres bash scripts/e2e-prepare.sh
+          pnpm --filter @audit/web e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
       - run: pnpm audit --prod --audit-level=high --ignore GHSA-mrhx-c7xc-m3w5
       - run: bash scripts/sbom.sh
       - uses: actions/upload-artifact@v4

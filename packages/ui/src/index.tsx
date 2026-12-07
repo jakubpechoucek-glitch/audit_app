@@ -73,10 +73,18 @@ export function Field({
   children: React.ReactNode;
   htmlFor?: string;
 }) {
+  const autoId = React.useId();
+  // Associate the label with its control: reuse the child's id, or give a single element child one.
+  let controlId = htmlFor;
+  let content = children;
+  if (!controlId && React.isValidElement<{ id?: string }>(children)) {
+    controlId = children.props.id ?? autoId;
+    if (!children.props.id) content = React.cloneElement(children, { id: controlId });
+  }
   return (
     <div className="space-y-1">
-      <Label htmlFor={htmlFor}>{label}</Label>
-      {children}
+      <Label htmlFor={controlId}>{label}</Label>
+      {content}
       {hint && !error && <p className="text-xs text-muted-foreground">{hint}</p>}
       {error && (
         <p role="alert" className="text-xs text-destructive">

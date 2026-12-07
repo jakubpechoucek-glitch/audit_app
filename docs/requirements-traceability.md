@@ -1,7 +1,7 @@
 # Requirements traceability
 
 Legend: ✅ implemented & automatically tested · 🟡 implemented, partly tested / manually smoke-tested · ⚪ stub / documented only · ❌ not done.
-Tests: `apps/api/test/*`, `apps/api/src/**/*.test.ts` (105 tests). Web UI verified by a Playwright smoke run (no committed UI tests).
+Tests: `apps/api/test/*`, `apps/api/src/**/*.test.ts` (105 tests). Web UI covered by 13 Playwright tests (`apps/web/e2e`, run in CI).
 
 | Area                          | Requirement                                                                                     | Status                    | Evidence                                                                           |
 | ----------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------- | ---------------------------------------------------------------------------------- |
@@ -39,5 +39,5 @@ Tests: `apps/api/test/*`, `apps/api/src/**/*.test.ts` (105 tests). Web UI verifi
 
 ## Not done / next
 
-UI automated tests (Playwright suite in CI), rate-limit/header tests, compose/image verification, BullMQ/S3/ClamAV integration tests,
+rate-limit/header tests, compose/image verification, BullMQ/S3/ClamAV integration tests,
 nonce-based CSP, external anchoring of audit hashes, email notifications, PDF export.
