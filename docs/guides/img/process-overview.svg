@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 420" role="img" aria-label="Annual risk-based audit planning process: eight steps in two rows">
+<style>text{font-family:Arial,Helvetica,sans-serif}.t{font-size:15px;font-weight:700;fill:#0f172a}.r{font-size:12px;fill:#1e40af;font-weight:700}.d{font-size:12px;fill:#334155}.n{font-size:13px;font-weight:700;fill:#fff}.f{font-size:12px;fill:#475569}</style>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#475569"/></marker></defs>
+<rect width="940" height="420" fill="#fff"/>
+<rect x="20" y="30" width="210" height="104" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+<circle cx="40" cy="52" r="12" fill="#0f172a"/><text class="n" x="40" y="57" text-anchor="middle">1</text>
+<text class="t" x="60" y="57">Set up the cycle</text>
+<text class="r" x="34" y="85">Head of IA</text>
+<text class="d" x="34" y="108">Create cycle, pin the rules</text>
+<rect x="250" y="30" width="210" height="104" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+<circle cx="270" cy="52" r="12" fill="#0f172a"/><text class="n" x="270" y="57" text-anchor="middle">2</text>
+<text class="t" x="290" y="57">Maintain the universe</text>
+<text class="r" x="264" y="85">Audit Manager / Auditor</text>
+<text class="d" x="264" y="108">Entities, owners, confidentiality</text>
+<rect x="480" y="30" width="210" height="104" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+<circle cx="500" cy="52" r="12" fill="#0f172a"/><text class="n" x="500" y="57" text-anchor="middle">3</text>
+<text class="t" x="520" y="57">Assess 14 risks</text>
+<text class="r" x="494" y="85">Auditor</text>
+<text class="d" x="494" y="108">Rate, justify, attach evidence</text>
+<rect x="710" y="30" width="210" height="104" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+<circle cx="730" cy="52" r="12" fill="#0f172a"/><text class="n" x="730" y="57" text-anchor="middle">4</text>
+<text class="t" x="750" y="57">Review</text>
+<text class="r" x="724" y="85">Team Lead / Manager</text>
+<text class="d" x="724" y="108">Comment, or return for rework</text>
+<rect x="20" y="180" width="210" height="104" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+<circle cx="40" cy="202" r="12" fill="#0f172a"/><text class="n" x="40" y="207" text-anchor="middle">5</text>
+<text class="t" x="60" y="207">Calibrate</text>
+<text class="r" x="34" y="235">Audit Manager</text>
+<text class="d" x="34" y="258">Compare, propose changes</text>
+<rect x="250" y="180" width="210" height="104" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+<circle cx="270" cy="202" r="12" fill="#0f172a"/><text class="n" x="270" y="207" text-anchor="middle">6</text>
+<text class="t" x="290" y="207">Approve &amp; lock</text>
+<text class="r" x="264" y="235">Head of IA</text>
+<text class="d" x="264" y="258">Rating, override, lock</text>
+<rect x="480" y="180" width="210" height="104" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+<circle cx="500" cy="202" r="12" fill="#0f172a"/><text class="n" x="500" y="207" text-anchor="middle">7</text>
+<text class="t" x="520" y="207">Build the plan</text>
+<text class="r" x="494" y="235">Audit Manager</text>
+<text class="d" x="494" y="258">Quarters, capacity, coverage</text>
+<rect x="710" y="180" width="210" height="104" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+<circle cx="730" cy="202" r="12" fill="#0f172a"/><text class="n" x="730" y="207" text-anchor="middle">8</text>
+<text class="t" x="750" y="207">Approve the plan</text>
+<text class="r" x="724" y="235">Head of IA</text>
+<text class="d" x="724" y="258">Export; Committee views it</text>
+<line x1="230" y1="82" x2="248" y2="82" stroke="#475569" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="460" y1="82" x2="478" y2="82" stroke="#475569" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="690" y1="82" x2="708" y2="82" stroke="#475569" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M815.0,134 V157 H125.0 V180" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="230" y1="232" x2="248" y2="232" stroke="#475569" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="460" y1="232" x2="478" y2="232" stroke="#475569" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="690" y1="232" x2="708" y2="232" stroke="#475569" stroke-width="1.5" marker-end="url(#a)"/>
+<text class="f" x="724" y="128">↩ returned to the Auditor</text>
+<rect x="20" y="310" width="900" height="90" rx="8" fill="#ecfdf5" stroke="#6ee7b7"/>
+<text class="t" x="34" y="336">Always on</text>
+<text class="d" x="34" y="360">Immutable audit log (hash chain) · Segregation of duties: nobody approves their own work · Approved data is never edited in place, only revised</text>
+<text class="d" x="34" y="382">Access by role and confidentiality · Private, virus-scanned evidence · Versioned scoring rules (DEMO matrix until the business approves a real one)</text>
+</svg>

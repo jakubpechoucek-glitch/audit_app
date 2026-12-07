@@ -46,9 +46,13 @@ test.describe('access and navigation', () => {
     await expect(page.getByRole('heading', { name: 'Audit universe' })).toBeVisible();
   });
 
-  test('in-app help shows the guide for the signed-in role with screenshots', async ({ page }) => {
+  test('in-app help shows the process overview and the guide for the signed-in role', async ({ page }) => {
     await signInAs(page, 'Auditor');
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Help' }).click();
+    await expect(
+      page.getByRole('heading', { name: 'Process overview: what the application is for' }),
+    ).toBeVisible();
+    await page.getByRole('link', { name: 'Auditor (your role)' }).click();
     await expect(page.getByRole('heading', { name: 'Guide: Auditor' })).toBeVisible();
     const img = page.locator('article img').first();
     await expect(img).toBeVisible();

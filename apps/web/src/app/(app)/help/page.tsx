@@ -9,6 +9,7 @@ import { PageHeader } from '@/components/common';
 import { useMe } from '@/lib/auth';
 
 const GUIDES: Array<{ file: string; title: string; roles: string[] }> = [
+  { file: 'process-overview', title: 'Process overview', roles: [] },
   { file: 'head-of-internal-audit', title: 'Head of Internal Audit', roles: ['HEAD_OF_IA'] },
   { file: 'audit-manager', title: 'Audit Manager', roles: ['AUDIT_MANAGER'] },
   { file: 'audit-team-lead', title: 'Audit Team Lead', roles: ['AUDIT_TEAM_LEAD'] },
@@ -56,6 +57,7 @@ function Guide({ file }: { file: string }) {
           ),
           a: ({ href, children }) => {
             const m = href?.match(/^([a-z-]+)\.md$/);
+            if (href?.startsWith('../')) return <>{children}</>;
             if (m)
               return (
                 <Link className="underline" href={`/help?guide=${m[1]}`}>
@@ -88,7 +90,7 @@ function HelpInner() {
   const sp = useSearchParams();
   const mine = GUIDES.filter((g) => g.roles.some((r) => me.roles.includes(r)));
   const wanted = sp.get('guide');
-  const current = GUIDES.find((g) => g.file === wanted) ?? mine[0];
+  const current = GUIDES.find((g) => g.file === wanted) ?? GUIDES[0];
   return (
     <>
       <PageHeader title="Help" subtitle="What the application offers from the point of view of each role" />
