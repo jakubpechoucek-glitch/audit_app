@@ -194,7 +194,7 @@ export const rolesAssign = z.object({ roleCodes: z.array(z.string().max(60)).max
 export const rolePermissionsSet = z.object({ permissions: z.array(z.string().max(80)).max(100) });
 export const grantCreate = z.object({
   userId: uuid,
-  resourceType: z.enum(['ENTITY', 'ASSESSMENT', 'CYCLE']),
+  resourceType: z.enum(['ENTITY']),
   resourceId: uuid,
   accessLevel: z.enum(['VIEW', 'EDIT']).default('VIEW'),
   reason: text(1000).min(5),
