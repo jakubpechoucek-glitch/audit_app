@@ -100,7 +100,8 @@ export const DEFAULT_ROLES: RoleDefinition[] = [
     description: 'Leads assessors, performs first-line review.',
     permissions: [...auditorBase, 'universe.manage', 'assessment.review', 'plan.edit'],
   },
-  { code: 'AUDITOR', name: 'Auditor', description: 'Prepares risk assessments.', permissions: auditorBase },
+  // NEEDS_BUSINESS_CONFIRMATION: the specification has auditors create/import auditable entities; every change is versioned and audited.
+  { code: 'AUDITOR', name: 'Auditor', description: 'Prepares risk assessments and maintains auditable entities.', permissions: [...auditorBase, 'universe.manage', 'universe.import'] },
   {
     code: 'AUDIT_CLIENT',
     name: 'Audit Client / Business Owner',
