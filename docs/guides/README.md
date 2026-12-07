@@ -8,9 +8,6 @@ One guide per role. Each shows what that role sees and can do, with screenshots 
 > [business-confirmations](../business-confirmations.md). Screens differ per role because access is data-driven
 > ([authorization matrix](../authorization-matrix.md)).
 
-**New here? Start with the [process overview](process-overview.md)** – what the application is for and how the
-annual planning process runs from start to finish.
-
 ## Pick your role
 
 | Role                          | What you mostly do                                                              | Guide                                                  |
