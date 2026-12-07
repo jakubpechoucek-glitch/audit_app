@@ -10,4 +10,11 @@ export interface RequestContext {
 }
 export const requestContext = new AsyncLocalStorage<RequestContext>();
 export const currentContext = (): RequestContext =>
-  requestContext.getStore() ?? { correlationId: 'system', ip: null, userAgent: null, actorUserId: null, actorSubject: null, impersonatorUserId: null };
+  requestContext.getStore() ?? {
+    correlationId: 'system',
+    ip: null,
+    userAgent: null,
+    actorUserId: null,
+    actorSubject: null,
+    impersonatorUserId: null,
+  };

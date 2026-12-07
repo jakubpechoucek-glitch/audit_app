@@ -1,9 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_ROLES, PERMISSIONS, decideEntityAccess, entityVisibilityRule, hasPermission, violatesSegregation, type Principal } from './index';
+import {
+  DEFAULT_ROLES,
+  PERMISSIONS,
+  decideEntityAccess,
+  entityVisibilityRule,
+  hasPermission,
+  violatesSegregation,
+  type Principal,
+} from './index';
 
-const mk = (perms: string[], id = 'u1', dept: string | null = null): Principal => ({ id, departmentId: dept, permissions: new Set(perms) });
+const mk = (perms: string[], id = 'u1', dept: string | null = null): Principal => ({
+  id,
+  departmentId: dept,
+  permissions: new Set(perms),
+});
 const facts = (o: Partial<Parameters<typeof decideEntityAccess>[1]> = {}) => ({
-  entityId: 'e1', classification: 'INTERNAL' as const, ownerUserId: null, departmentIds: [], hasGrant: false, ...o,
+  entityId: 'e1',
+  classification: 'INTERNAL' as const,
+  ownerUserId: null,
+  departmentIds: [],
+  hasGrant: false,
+  ...o,
 });
 
 describe('role catalogue', () => {
@@ -12,7 +29,9 @@ describe('role catalogue', () => {
   });
   it('System Administrator cannot read audit content', () => {
     const admin = DEFAULT_ROLES.find((r) => r.code === 'SYSTEM_ADMIN')!;
-    expect(admin.permissions.some((p) => p.startsWith('universe.view') || p.startsWith('assessment.'))).toBe(false);
+    expect(admin.permissions.some((p) => p.startsWith('universe.view') || p.startsWith('assessment.'))).toBe(
+      false,
+    );
   });
   it('defines the ten required roles', () => expect(DEFAULT_ROLES).toHaveLength(10));
 });
@@ -37,8 +56,12 @@ describe('decideEntityAccess', () => {
   it('explicit grant, owner and department open restricted records', () => {
     const p = mk(['universe.view.all'], 'u1', 'd1');
     expect(decideEntityAccess(p, facts({ classification: 'RESTRICTED', hasGrant: true })).allowed).toBe(true);
-    expect(decideEntityAccess(p, facts({ classification: 'RESTRICTED', ownerUserId: 'u1' })).allowed).toBe(true);
-    expect(decideEntityAccess(p, facts({ classification: 'RESTRICTED', departmentIds: ['d1'] })).allowed).toBe(true);
+    expect(decideEntityAccess(p, facts({ classification: 'RESTRICTED', ownerUserId: 'u1' })).allowed).toBe(
+      true,
+    );
+    expect(
+      decideEntityAccess(p, facts({ classification: 'RESTRICTED', departmentIds: ['d1'] })).allowed,
+    ).toBe(true);
   });
   it('view.own never sees INTERNAL records it does not own', () => {
     const p = mk(['universe.view.own'], 'u1', 'd1');

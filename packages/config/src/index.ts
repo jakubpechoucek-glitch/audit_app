@@ -1,18 +1,41 @@
 import { z } from 'zod';
 
-const bool = z
-  .enum(['true', 'false', '1', '0'])
-  .transform((v) => v === 'true' || v === '1');
-const csv = z.string().transform((s) => s.split(',').map((x) => x.trim()).filter(Boolean));
+const bool = z.enum(['true', 'false', '1', '0']).transform((v) => v === 'true' || v === '1');
+const csv = z.string().transform((s) =>
+  s
+    .split(',')
+    .map((x) => x.trim())
+    .filter(Boolean),
+);
 
 export const FEATURE_MODULES = [
-  'engagement-planning', 'pre-audit-analysis', 'rara-msii', 'risk-control-matrix', 'audit-program-guide',
-  'tod-toe', 'sampling', 'working-papers', 'findings-issue-log', 'reports', 'management-action-plans',
-  'audit-closure', 'issue-monitoring', 'validation-revalidation', 'continuous-auditing', 'knowledge-repository',
+  'engagement-planning',
+  'pre-audit-analysis',
+  'rara-msii',
+  'risk-control-matrix',
+  'audit-program-guide',
+  'tod-toe',
+  'sampling',
+  'working-papers',
+  'findings-issue-log',
+  'reports',
+  'management-action-plans',
+  'audit-closure',
+  'issue-monitoring',
+  'validation-revalidation',
+  'continuous-auditing',
+  'knowledge-repository',
   'ai-assistant',
 ] as const;
 
-export const INTEGRATIONS = ['sharepoint', 'databricks', 'data-warehouse', 'teams-outlook', 'power-bi', 'legacy-audit-import'] as const;
+export const INTEGRATIONS = [
+  'sharepoint',
+  'databricks',
+  'data-warehouse',
+  'teams-outlook',
+  'power-bi',
+  'legacy-audit-import',
+] as const;
 
 const DEV_SECRET_MARKER = 'dev-only';
 
@@ -64,7 +87,8 @@ export const envSchema = z
     if (e.AUTH_MODE === 'dev' && !['development', 'test'].includes(e.APP_ENV))
       add('AUTH_MODE=dev is only permitted when APP_ENV is development or test', 'AUTH_MODE');
     if (e.APP_ENV === 'production') {
-      if (e.SESSION_SECRET.includes(DEV_SECRET_MARKER)) add('SESSION_SECRET looks like a development secret', 'SESSION_SECRET');
+      if (e.SESSION_SECRET.includes(DEV_SECRET_MARKER))
+        add('SESSION_SECRET looks like a development secret', 'SESSION_SECRET');
       if (e.AI_PROVIDER === 'mock') add('Mock AI provider is not allowed in production', 'AI_PROVIDER');
     }
     if (e.AUTH_MODE === 'oidc') {
@@ -73,7 +97,8 @@ export const envSchema = z
     }
     if (e.STORAGE_DRIVER === 's3' && (!e.S3_ACCESS_KEY_ID || !e.S3_SECRET_ACCESS_KEY))
       add('S3 credentials are required when STORAGE_DRIVER=s3', 'S3_ACCESS_KEY_ID');
-    if (e.QUEUE_DRIVER === 'bullmq' && !e.REDIS_URL) add('REDIS_URL is required when QUEUE_DRIVER=bullmq', 'REDIS_URL');
+    if (e.QUEUE_DRIVER === 'bullmq' && !e.REDIS_URL)
+      add('REDIS_URL is required when QUEUE_DRIVER=bullmq', 'REDIS_URL');
     if (e.APP_ENV === 'production' && e.STORAGE_DRIVER === 'fs')
       add('Filesystem storage is not allowed in production; use an approved object store', 'STORAGE_DRIVER');
   });

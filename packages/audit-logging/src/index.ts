@@ -19,7 +19,8 @@ function sortValue(v: unknown): unknown {
   return out;
 }
 
-const SENSITIVE_KEY = /(password|passwd|secret|token|authorization|api[_-]?key|cookie|private[_-]?key|client[_-]?secret|csrf)/i;
+const SENSITIVE_KEY =
+  /(password|passwd|secret|token|authorization|api[_-]?key|cookie|private[_-]?key|client[_-]?secret|csrf)/i;
 export const REDACTED = '[REDACTED]';
 
 /** Deep-redacts values whose key looks sensitive. Attachment bytes must never be passed in. */
@@ -67,16 +68,33 @@ export interface HashableEvent {
 
 export function pickHashable(e: HashableEvent): HashableEvent {
   return {
-    id: e.id, occurredAt: e.occurredAt, actorUserId: e.actorUserId, actorSubject: e.actorSubject,
-    impersonatorUserId: e.impersonatorUserId, action: e.action, entityType: e.entityType, entityId: e.entityId,
-    entityVersion: e.entityVersion, before: e.before, after: e.after, changedFields: e.changedFields,
-    reason: e.reason, correlationId: e.correlationId, sourceIp: e.sourceIp, userAgent: e.userAgent,
-    sourceApp: e.sourceApp, metadata: e.metadata,
+    id: e.id,
+    occurredAt: e.occurredAt,
+    actorUserId: e.actorUserId,
+    actorSubject: e.actorSubject,
+    impersonatorUserId: e.impersonatorUserId,
+    action: e.action,
+    entityType: e.entityType,
+    entityId: e.entityId,
+    entityVersion: e.entityVersion,
+    before: e.before,
+    after: e.after,
+    changedFields: e.changedFields,
+    reason: e.reason,
+    correlationId: e.correlationId,
+    sourceIp: e.sourceIp,
+    userAgent: e.userAgent,
+    sourceApp: e.sourceApp,
+    metadata: e.metadata,
   };
 }
 
 export function computeEventHash(prevHash: string, e: HashableEvent): string {
-  return createHash('sha256').update(prevHash).update('\n').update(canonicalize(pickHashable(e))).digest('hex');
+  return createHash('sha256')
+    .update(prevHash)
+    .update('\n')
+    .update(canonicalize(pickHashable(e)))
+    .digest('hex');
 }
 
 export interface ChainVerification {
@@ -93,7 +111,8 @@ export function verifyChain(
   let prev = expectedPrev;
   let n = 0;
   for (const e of events) {
-    if (e.prevHash !== prev) return { ok: false, checked: n, brokenAt: { id: e.id, seq: e.seq, reason: 'PREV_HASH_MISMATCH' } };
+    if (e.prevHash !== prev)
+      return { ok: false, checked: n, brokenAt: { id: e.id, seq: e.seq, reason: 'PREV_HASH_MISMATCH' } };
     if (computeEventHash(e.prevHash, e) !== e.eventHash)
       return { ok: false, checked: n, brokenAt: { id: e.id, seq: e.seq, reason: 'HASH_MISMATCH' } };
     prev = e.eventHash;

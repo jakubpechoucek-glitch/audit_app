@@ -4,5 +4,9 @@ import { ConfigController } from './config.controller';
 import { RuleSetService } from './rule-set.service';
 
 @Global()
-@Module({ controllers: [ConfigController], providers: [CategoriesService, RuleSetService], exports: [CategoriesService, RuleSetService] })
+@Module({
+  controllers: [ConfigController],
+  providers: [CategoriesService, RuleSetService],
+  exports: [CategoriesService, RuleSetService],
+})
 export class RiskConfigModule {}

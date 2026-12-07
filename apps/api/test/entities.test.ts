@@ -4,7 +4,12 @@ import { TestApp, uniq } from './helpers';
 
 let t: TestApp;
 let deptA: string, deptB: string;
-const mk = (o: Record<string, unknown> = {}) => ({ code: uniq('ENT'), name: `Dummy Entity ${uniq('N')}`, classification: 'INTERNAL', ...o });
+const mk = (o: Record<string, unknown> = {}) => ({
+  code: uniq('ENT'),
+  name: `Dummy Entity ${uniq('N')}`,
+  classification: 'INTERNAL',
+  ...o,
+});
 
 beforeAll(async () => {
   t = await TestApp.create();
@@ -27,14 +32,21 @@ describe('auditable entity registry', () => {
     expect(c.status).toBe(201);
     expect(c.body.version).toBe(1);
     const id = c.body.id;
-    const u = await m.patch(`/api/entities/${id}`, { expectedVersion: 1, reason: 'Clarify scope', description: 'New description' });
+    const u = await m.patch(`/api/entities/${id}`, {
+      expectedVersion: 1,
+      reason: 'Clarify scope',
+      description: 'New description',
+    });
     expect(u.status).toBe(200);
     expect(u.body.version).toBe(2);
     expect(u.body.key_it_applications).toEqual(['App One']); // untouched fields carried over
     const versions = await m.get(`/api/entities/${id}/versions`);
     expect(versions.body.map((v: any) => v.version_no)).toEqual([2, 1]);
     expect(versions.body[1].snapshot.description).toBeNull(); // history not overwritten
-    const ev = await t.db.query(`SELECT action, changed_fields, reason FROM audit_events WHERE entity_id=$1 ORDER BY seq`, [id]);
+    const ev = await t.db.query(
+      `SELECT action, changed_fields, reason FROM audit_events WHERE entity_id=$1 ORDER BY seq`,
+      [id],
+    );
     expect(ev.map((e) => e.action)).toEqual(['ENTITY_CREATED', 'ENTITY_UPDATED']);
     expect(ev[1].changed_fields).toContain('description');
     expect(ev[1].reason).toBe('Clarify scope');
@@ -43,8 +55,15 @@ describe('auditable entity registry', () => {
   it('enforces optimistic locking and requires a change reason', async () => {
     const m = await t.as('ent-manager');
     const id = (await m.post('/api/entities', mk())).body.id;
-    expect((await m.patch(`/api/entities/${id}`, { expectedVersion: 1, reason: 'r1 change', description: 'a' })).status).toBe(200);
-    const stale = await m.patch(`/api/entities/${id}`, { expectedVersion: 1, reason: 'r2 change', description: 'b' });
+    expect(
+      (await m.patch(`/api/entities/${id}`, { expectedVersion: 1, reason: 'r1 change', description: 'a' }))
+        .status,
+    ).toBe(200);
+    const stale = await m.patch(`/api/entities/${id}`, {
+      expectedVersion: 1,
+      reason: 'r2 change',
+      description: 'b',
+    });
     expect(stale.status).toBe(409);
     expect(stale.body.error.code).toBe('STALE_VERSION');
     const noReason = await m.patch(`/api/entities/${id}`, { expectedVersion: 2, description: 'b' });
@@ -55,7 +74,9 @@ describe('auditable entity registry', () => {
     const m = await t.as('ent-manager');
     const b = mk();
     await m.post('/api/entities', b);
-    expect((await m.post('/api/entities', { ...b, name: 'Other name entirely' })).body.error.code).toBe('DUPLICATE_CODE');
+    expect((await m.post('/api/entities', { ...b, name: 'Other name entirely' })).body.error.code).toBe(
+      'DUPLICATE_CODE',
+    );
     const dup = await m.post('/api/entities', mk({ name: b.name.toUpperCase() }));
     expect(dup.status).toBe(409);
     expect(dup.body.error.code).toBe('DUPLICATE_SUSPECTED');
@@ -72,18 +93,26 @@ describe('auditable entity registry', () => {
   it('archives (new version) and blocks edits afterwards', async () => {
     const m = await t.as('ent-manager');
     const id = (await m.post('/api/entities', mk())).body.id;
-    const a = await m.post(`/api/entities/${id}/archive`, { expectedVersion: 1, reason: 'No longer in scope' });
+    const a = await m.post(`/api/entities/${id}/archive`, {
+      expectedVersion: 1,
+      reason: 'No longer in scope',
+    });
     expect(a.status).toBe(200);
     expect(a.body.is_archived).toBe(true);
     expect(a.body.status).toBe('ARCHIVED');
-    expect((await m.patch(`/api/entities/${id}`, { expectedVersion: 2, reason: 'try edit', name: 'Edited name' })).body.error.code).toBe('ENTITY_ARCHIVED');
+    expect(
+      (await m.patch(`/api/entities/${id}`, { expectedVersion: 2, reason: 'try edit', name: 'Edited name' }))
+        .body.error.code,
+    ).toBe('ENTITY_ARCHIVED');
   });
 });
 
 describe('resource-level authorization', () => {
   it('permission-less roles are forbidden; unauthorized records are indistinguishable from missing ones', async () => {
     const m = await t.as('ent-manager');
-    const restricted = (await m.post('/api/entities', mk({ classification: 'RESTRICTED', departmentId: deptB }))).body;
+    const restricted = (
+      await m.post('/api/entities', mk({ classification: 'RESTRICTED', departmentId: deptB }))
+    ).body;
     const internal = (await m.post('/api/entities', mk({ departmentId: deptB }))).body;
     const admin = await t.as('ent-admin');
     expect((await admin.get('/api/entities')).status).toBe(403); // sys admin has no audit-content access
@@ -100,23 +129,39 @@ describe('resource-level authorization', () => {
     expect((await m.get(`/api/entities/${restricted.id}`)).status).toBe(404);
     const head = await t.as('ent-head');
     expect((await head.get(`/api/entities/${restricted.id}`)).status).toBe(200);
-    const denials = await t.db.query(`SELECT 1 FROM audit_events WHERE action='AUTHZ_DENIED' AND entity_id=$1 AND actor_user_id=$2`, [restricted.id, aud.userId]);
+    const denials = await t.db.query(
+      `SELECT 1 FROM audit_events WHERE action='AUTHZ_DENIED' AND entity_id=$1 AND actor_user_id=$2`,
+      [restricted.id, aud.userId],
+    );
     expect(denials.length).toBeGreaterThan(0);
-    const reads = await t.db.query(`SELECT 1 FROM audit_events WHERE action='READ_SENSITIVE' AND entity_id=$1 AND actor_user_id=$2`, [restricted.id, head.userId]);
+    const reads = await t.db.query(
+      `SELECT 1 FROM audit_events WHERE action='READ_SENSITIVE' AND entity_id=$1 AND actor_user_id=$2`,
+      [restricted.id, head.userId],
+    );
     expect(reads.length).toBeGreaterThan(0);
   });
 
   it('explicit grants and department membership open restricted records; revoked/expired grants do not', async () => {
     const m = await t.as('ent-manager');
     const head = await t.as('ent-head');
-    const e = (await head.post('/api/entities', mk({ classification: 'RESTRICTED', departmentId: deptB }))).body;
+    const e = (await head.post('/api/entities', mk({ classification: 'RESTRICTED', departmentId: deptB })))
+      .body;
     const aud = await t.as('ent-auditor');
     expect((await aud.get(`/api/entities/${e.id}`)).status).toBe(404);
-    await t.db.query(`INSERT INTO resource_access_grants (user_id, resource_type, resource_id, reason, granted_by) VALUES ($1,'ENTITY',$2,'test grant',$3)`, [aud.userId, e.id, head.userId]);
+    await t.db.query(
+      `INSERT INTO resource_access_grants (user_id, resource_type, resource_id, reason, granted_by) VALUES ($1,'ENTITY',$2,'test grant',$3)`,
+      [aud.userId, e.id, head.userId],
+    );
     expect((await aud.get(`/api/entities/${e.id}`)).status).toBe(200);
-    await t.db.query(`UPDATE resource_access_grants SET expires_at = now() - interval '1 minute' WHERE resource_id=$1`, [e.id]);
+    await t.db.query(
+      `UPDATE resource_access_grants SET expires_at = now() - interval '1 minute' WHERE resource_id=$1`,
+      [e.id],
+    );
     expect((await aud.get(`/api/entities/${e.id}`)).status).toBe(404);
-    await t.db.query(`UPDATE resource_access_grants SET expires_at = NULL, revoked_at = now() WHERE resource_id=$1`, [e.id]);
+    await t.db.query(
+      `UPDATE resource_access_grants SET expires_at = NULL, revoked_at = now() WHERE resource_id=$1`,
+      [e.id],
+    );
     expect((await aud.get(`/api/entities/${e.id}`)).status).toBe(404);
     void m;
   });
@@ -143,7 +188,9 @@ describe('resource-level authorization', () => {
     expect(p1.body.items).toHaveLength(2);
     expect((await m.get(`/api/entities?q=${tag}&pageSize=2&page=2`)).body.items).toHaveLength(1);
     expect((await m.get('/api/entities?pageSize=1000')).status).toBe(400); // unbounded queries are rejected
-    expect((await m.get(`/api/entities?q=${encodeURIComponent("'; DROP TABLE users; --")}`)).status).toBe(200); // parameterised
+    expect((await m.get(`/api/entities?q=${encodeURIComponent("'; DROP TABLE users; --")}`)).status).toBe(
+      200,
+    ); // parameterised
   });
 });
 
@@ -155,7 +202,20 @@ async function xlsx(rows: unknown[][]): Promise<Buffer> {
 }
 
 describe('import / export', () => {
-  const header = ['No.', 'Auditable Entity Owner', 'Segment/Group Business Unit', 'Division / Department Function', 'Auditable Entity', 'Related \nDepartment/Unit', 'Auditable Entity Description/\nBackground Information', 'Key IT Application', 'Key Product and Service', 'Key Regulation', 'Key Strategy/ Project/ Initiative', 'Other key significant i.e.,  Minute of BOD meeting'];
+  const header = [
+    'No.',
+    'Auditable Entity Owner',
+    'Segment/Group Business Unit',
+    'Division / Department Function',
+    'Auditable Entity',
+    'Related \nDepartment/Unit',
+    'Auditable Entity Description/\nBackground Information',
+    'Key IT Application',
+    'Key Product and Service',
+    'Key Regulation',
+    'Key Strategy/ Project/ Initiative',
+    'Other key significant i.e.,  Minute of BOD meeting',
+  ];
 
   it('previews with row-level validation, commits valid rows and reports rejected ones', async () => {
     const m = await t.as('ent-manager');
@@ -164,7 +224,20 @@ describe('import / export', () => {
     const buf = await xlsx([
       ['Audit Universe 2027 (dummy)'],
       header,
-      [1, 'Owner X', 'Fictional BU', 'Fictional Dept', `${tag} New Product`, '- Sales\n- Operations', 'desc', '- App A\n- App B', '1. Flow\n2. Other', 'Reg 1\nReg 2', '', ''],
+      [
+        1,
+        'Owner X',
+        'Fictional BU',
+        'Fictional Dept',
+        `${tag} New Product`,
+        '- Sales\n- Operations',
+        'desc',
+        '- App A\n- App B',
+        '1. Flow\n2. Other',
+        'Reg 1\nReg 2',
+        '',
+        '',
+      ],
       [2, '', 'Fictional BU', '', '', '', '', '', '', '', '', ''], // missing name → skipped as empty-name row? name required → rejected
       [3, 'Owner Y', '', '', existing.name, '', '', '', '', '', '', ''], // duplicate
     ]);
@@ -188,8 +261,14 @@ describe('import / export', () => {
 
   it('rejects wrong file types and spoofed xlsx', async () => {
     const m = await t.as('ent-manager');
-    expect((await m.post('/api/entities/import/preview').attach('file', Buffer.from('MZ binary'), 'evil.exe')).status).toBe(400);
-    expect((await m.post('/api/entities/import/preview').attach('file', Buffer.from('not a zip'), 'fake.xlsx')).status).toBe(400);
+    expect(
+      (await m.post('/api/entities/import/preview').attach('file', Buffer.from('MZ binary'), 'evil.exe'))
+        .status,
+    ).toBe(400);
+    expect(
+      (await m.post('/api/entities/import/preview').attach('file', Buffer.from('not a zip'), 'fake.xlsx'))
+        .status,
+    ).toBe(400);
     expect((await m.post('/api/entities/import/preview')).status).toBe(400);
   });
 
@@ -209,12 +288,22 @@ describe('import / export', () => {
     const csv = await m.get('/api/entities/export?format=csv');
     expect(csv.status).toBe(200);
     expect(csv.text).toContain(`"'=HYPERLINK`);
-    const x = await m.get('/api/entities/export?format=xlsx').buffer(true).parse((res, cb) => { const d: Buffer[] = []; res.on('data', (c) => d.push(c)); res.on('end', () => cb(null, Buffer.concat(d))); });
+    const x = await m
+      .get('/api/entities/export?format=xlsx')
+      .buffer(true)
+      .parse((res, cb) => {
+        const d: Buffer[] = [];
+        res.on('data', (c) => d.push(c));
+        res.on('end', () => cb(null, Buffer.concat(d)));
+      });
     expect(x.status).toBe(200);
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load(x.body);
     expect(wb.worksheets[0]!.rowCount).toBeGreaterThan(1);
-    const ev = await t.db.query(`SELECT metadata FROM audit_events WHERE action='ENTITIES_EXPORTED' AND actor_user_id=$1`, [m.userId]);
+    const ev = await t.db.query(
+      `SELECT metadata FROM audit_events WHERE action='ENTITIES_EXPORTED' AND actor_user_id=$1`,
+      [m.userId],
+    );
     expect(ev.length).toBe(2);
     // exports respect resource-level visibility and permission
     const aud = await t.as('ent-auditor');

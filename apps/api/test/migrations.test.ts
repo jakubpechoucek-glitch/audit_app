@@ -15,8 +15,52 @@ describe('migrations', () => {
   });
 
   it('create all required tables', async () => {
-    const need = ['users','roles','permissions','user_roles','role_permissions','departments','teams','resource_access_grants','audit_cycles','auditable_entities','auditable_entity_versions','risk_categories','risk_category_versions','risk_assessments','risk_assessment_items','identified_controls','assessment_comments','calibration_sessions','calibration_changes','annual_audit_plans','annual_audit_plan_versions','annual_audit_plan_items','rating_scales','rating_values','scoring_rule_sets','scoring_matrix_entries','composite_risk_rules','workflow_definitions','workflow_transitions','approval_requests','approval_steps','approval_decisions','attachments','attachment_versions','evidence_links','malware_scan_results','audit_events','status_history','notifications','outbox_events','data_retention_rules'];
-    const { rows } = await app.query(`SELECT table_name FROM information_schema.tables WHERE table_schema='public'`);
+    const need = [
+      'users',
+      'roles',
+      'permissions',
+      'user_roles',
+      'role_permissions',
+      'departments',
+      'teams',
+      'resource_access_grants',
+      'audit_cycles',
+      'auditable_entities',
+      'auditable_entity_versions',
+      'risk_categories',
+      'risk_category_versions',
+      'risk_assessments',
+      'risk_assessment_items',
+      'identified_controls',
+      'assessment_comments',
+      'calibration_sessions',
+      'calibration_changes',
+      'annual_audit_plans',
+      'annual_audit_plan_versions',
+      'annual_audit_plan_items',
+      'rating_scales',
+      'rating_values',
+      'scoring_rule_sets',
+      'scoring_matrix_entries',
+      'composite_risk_rules',
+      'workflow_definitions',
+      'workflow_transitions',
+      'approval_requests',
+      'approval_steps',
+      'approval_decisions',
+      'attachments',
+      'attachment_versions',
+      'evidence_links',
+      'malware_scan_results',
+      'audit_events',
+      'status_history',
+      'notifications',
+      'outbox_events',
+      'data_retention_rules',
+    ];
+    const { rows } = await app.query(
+      `SELECT table_name FROM information_schema.tables WHERE table_schema='public'`,
+    );
     const have = new Set(rows.map((r) => r.table_name));
     expect(need.filter((t) => !have.has(t))).toEqual([]);
   });
@@ -33,7 +77,9 @@ describe('migrations', () => {
     const tmp = mkdtempSync('/tmp/mig-');
     cpSync(migrationsDir(), tmp, { recursive: true });
     writeFileSync(join(tmp, '001_identity_and_access.sql'), '-- tampered\n');
-    await expect(runMigrations(process.env.MIGRATION_DATABASE_URL!, tmp)).rejects.toThrow(/checksum mismatch/);
+    await expect(runMigrations(process.env.MIGRATION_DATABASE_URL!, tmp)).rejects.toThrow(
+      /checksum mismatch/,
+    );
   });
 });
 
@@ -46,8 +92,30 @@ describe('append-only audit_events (database level)', () => {
       await k.query('SELECT pg_advisory_xact_lock(727275)');
       const last = (await k.query('SELECT event_hash FROM audit_events ORDER BY seq DESC LIMIT 1')).rows[0];
       const prev = (last?.event_hash as string | undefined) ?? GENESIS_HASH;
-      const ev: HashableEvent = { id: uuidv7(), occurredAt: new Date().toISOString(), actorUserId: null, actorSubject: null, impersonatorUserId: null, action: 'MIGRATION_TEST', entityType: null, entityId: null, entityVersion: null, before: null, after: null, changedFields: [], reason: null, correlationId: null, sourceIp: null, userAgent: null, sourceApp: 'api', metadata: {} };
-      await k.query(`INSERT INTO audit_events (id, occurred_at, action, source_app, metadata, prev_hash, event_hash) VALUES ($1,$2,$3,'api','{}',$4,$5)`, [ev.id, ev.occurredAt, ev.action, prev, computeEventHash(prev, ev)]);
+      const ev: HashableEvent = {
+        id: uuidv7(),
+        occurredAt: new Date().toISOString(),
+        actorUserId: null,
+        actorSubject: null,
+        impersonatorUserId: null,
+        action: 'MIGRATION_TEST',
+        entityType: null,
+        entityId: null,
+        entityVersion: null,
+        before: null,
+        after: null,
+        changedFields: [],
+        reason: null,
+        correlationId: null,
+        sourceIp: null,
+        userAgent: null,
+        sourceApp: 'api',
+        metadata: {},
+      };
+      await k.query(
+        `INSERT INTO audit_events (id, occurred_at, action, source_app, metadata, prev_hash, event_hash) VALUES ($1,$2,$3,'api','{}',$4,$5)`,
+        [ev.id, ev.occurredAt, ev.action, prev, computeEventHash(prev, ev)],
+      );
       await k.query('COMMIT');
     } finally {
       k.release();
@@ -75,7 +143,10 @@ describe('append-only audit_events (database level)', () => {
   });
   it('status_history is append-only too', async () => {
     const u = uuidv7();
-    await app.query(`INSERT INTO status_history (subject_type, subject_id, to_status, action) VALUES ('X',$1,'A','t')`, [u]);
+    await app.query(
+      `INSERT INTO status_history (subject_type, subject_id, to_status, action) VALUES ('X',$1,'A','t')`,
+      [u],
+    );
     await expect(app.query(`UPDATE status_history SET to_status='B'`)).rejects.toThrow(/permission denied/);
     await expect(app.query(`DELETE FROM status_history`)).rejects.toThrow(/permission denied/);
   });

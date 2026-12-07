@@ -1,5 +1,13 @@
 import { z } from 'zod';
-import { CLASSIFICATIONS, ENTITY_STATUSES, PLAN_AUDIT_TYPES, PLAN_ITEM_CLASSIFICATIONS, QUARTERS, ATTACHMENT_LINK_TYPES, RETENTION_CATEGORIES } from './domain';
+import {
+  CLASSIFICATIONS,
+  ENTITY_STATUSES,
+  PLAN_AUDIT_TYPES,
+  PLAN_ITEM_CLASSIFICATIONS,
+  QUARTERS,
+  ATTACHMENT_LINK_TYPES,
+  RETENTION_CATEGORIES,
+} from './domain';
 
 export const uuid = z.string().uuid();
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD');
@@ -14,7 +22,10 @@ export type PageQuery = z.infer<typeof pageQuery>;
 
 // ----------------------------------------------------------------------------- entities
 export const entityInput = z.object({
-  code: z.string().trim().regex(/^[A-Z0-9][A-Z0-9._-]{1,39}$/, 'Use 2-40 chars: A-Z, 0-9, ".", "_", "-"'),
+  code: z
+    .string()
+    .trim()
+    .regex(/^[A-Z0-9][A-Z0-9._-]{1,39}$/, 'Use 2-40 chars: A-Z, 0-9, ".", "_", "-"'),
   name: text(300).min(2),
   ownerUserId: uuid.nullish(),
   ownerName: text(200).nullish(),
@@ -37,10 +48,13 @@ export const entityInput = z.object({
 });
 export type EntityInput = z.infer<typeof entityInput>;
 
-export const entityUpdate = entityInput.omit({ code: true }).partial().extend({
-  expectedVersion: z.number().int().min(1),
-  reason: text(1000).min(3, 'A change reason is required'),
-});
+export const entityUpdate = entityInput
+  .omit({ code: true })
+  .partial()
+  .extend({
+    expectedVersion: z.number().int().min(1),
+    reason: text(1000).min(3, 'A change reason is required'),
+  });
 export type EntityUpdate = z.infer<typeof entityUpdate>;
 
 export const entityListQuery = pageQuery.extend({
@@ -88,7 +102,11 @@ export const itemUpdate = z.object({
   sourceReferences: z.array(text(500)).max(30).optional(),
 });
 export const controlsReplace = z.object({
-  controls: z.array(z.object({ reference: text(60).nullish(), description: text(2000).min(1), owner: text(200).nullish() })).max(50),
+  controls: z
+    .array(
+      z.object({ reference: text(60).nullish(), description: text(2000).min(1), owner: text(200).nullish() }),
+    )
+    .max(50),
 });
 export const assessmentTransition = z.object({
   action: z.string().min(1).max(60),
@@ -115,7 +133,11 @@ export const approvalDecision = z.object({
 });
 
 // ----------------------------------------------------------------------------- calibration
-export const calibrationSessionCreate = z.object({ cycleId: uuid, name: text(200).min(2), scheduledAt: z.string().datetime().optional() });
+export const calibrationSessionCreate = z.object({
+  cycleId: uuid,
+  name: text(200).min(2),
+  scheduledAt: z.string().datetime().optional(),
+});
 export const calibrationChangeCreate = z.object({
   assessmentId: uuid,
   itemId: uuid,
@@ -123,10 +145,17 @@ export const calibrationChangeCreate = z.object({
   proposedValue: z.string().min(1).max(20),
   rationale: text(2000).min(5),
 });
-export const calibrationDecision = z.object({ decision: z.enum(['ACCEPT', 'REJECT']), comment: text(2000).optional() });
+export const calibrationDecision = z.object({
+  decision: z.enum(['ACCEPT', 'REJECT']),
+  comment: text(2000).optional(),
+});
 
 // ----------------------------------------------------------------------------- plans
-export const planGenerate = z.object({ cycleId: uuid, name: text(200).min(2), capacityDaysByQuarter: z.record(z.enum(QUARTERS), z.number().min(0)).optional() });
+export const planGenerate = z.object({
+  cycleId: uuid,
+  name: text(200).min(2),
+  capacityDaysByQuarter: z.record(z.enum(QUARTERS), z.number().min(0)).optional(),
+});
 export const planItemUpdate = z.object({
   expectedVersion: z.number().int().min(1),
   decision: z.enum(['PENDING', 'INCLUDED', 'EXCLUDED']).optional(),
@@ -144,8 +173,15 @@ export const planItemUpdate = z.object({
   rationale: text(2000).nullish(),
   dependencies: text(2000).nullish(),
 });
-export const planTransition = z.object({ action: z.string().min(1).max(60), comment: text(2000).optional(), expectedVersion: z.number().int().min(1) });
-export const planCapacityUpdate = z.object({ expectedVersion: z.number().int().min(1), capacityDaysByQuarter: z.record(z.enum(QUARTERS), z.number().min(0)) });
+export const planTransition = z.object({
+  action: z.string().min(1).max(60),
+  comment: text(2000).optional(),
+  expectedVersion: z.number().int().min(1),
+});
+export const planCapacityUpdate = z.object({
+  expectedVersion: z.number().int().min(1),
+  capacityDaysByQuarter: z.record(z.enum(QUARTERS), z.number().min(0)),
+});
 
 // ----------------------------------------------------------------------------- attachments
 export const attachmentMeta = z.object({
@@ -169,7 +205,10 @@ export const auditEventQuery = pageQuery.extend({
 
 // ----------------------------------------------------------------------------- config
 export const categoryUpsert = z.object({
-  code: z.string().regex(/^[A-Z0-9_]{2,40}$/).optional(),
+  code: z
+    .string()
+    .regex(/^[A-Z0-9_]{2,40}$/)
+    .optional(),
   name: text(200).min(2),
   description: text(1000).nullish(),
   isActive: z.boolean().default(true),
@@ -181,15 +220,50 @@ export const ruleSetUpsert = z.object({
   effectiveFrom: isoDate.nullish(),
   calculationRuleVersion: text(50).default('1'),
   compositeStrategy: z.enum(['WEIGHTED_AVERAGE', 'WORST_CASE']).default('WEIGHTED_AVERAGE'),
-  values: z.array(z.object({ scaleCode: z.enum(['INHERENT', 'CONTROL', 'RESIDUAL', 'COMPOSITE']), code: z.string().max(20), label: z.string().max(60), ordinal: z.number().int(), weight: z.string().regex(/^\d+(\.\d+)?$/).default('0'), isNotApplicable: z.boolean().default(false) })).min(1),
-  matrix: z.array(z.object({ inherentCode: z.string(), controlCode: z.string(), residualCode: z.string(), provenance: z.string().max(40).default('CONFIGURED') })).min(1),
-  thresholds: z.array(z.object({ ratingCode: z.string(), minScore: z.string().regex(/^\d+(\.\d+)?$/) })).min(1),
+  values: z
+    .array(
+      z.object({
+        scaleCode: z.enum(['INHERENT', 'CONTROL', 'RESIDUAL', 'COMPOSITE']),
+        code: z.string().max(20),
+        label: z.string().max(60),
+        ordinal: z.number().int(),
+        weight: z
+          .string()
+          .regex(/^\d+(\.\d+)?$/)
+          .default('0'),
+        isNotApplicable: z.boolean().default(false),
+      }),
+    )
+    .min(1),
+  matrix: z
+    .array(
+      z.object({
+        inherentCode: z.string(),
+        controlCode: z.string(),
+        residualCode: z.string(),
+        provenance: z.string().max(40).default('CONFIGURED'),
+      }),
+    )
+    .min(1),
+  thresholds: z
+    .array(z.object({ ratingCode: z.string(), minScore: z.string().regex(/^\d+(\.\d+)?$/) }))
+    .min(1),
 });
 export const settingsUpdate = z.object({ value: z.unknown() });
 
 // ----------------------------------------------------------------------------- admin
-export const userCreate = z.object({ email: z.string().email().max(254), displayName: text(200).min(2), departmentId: uuid.nullish(), timezone: z.string().max(60).default('Asia/Manila') });
-export const userUpdate = z.object({ displayName: text(200).min(2).optional(), departmentId: uuid.nullish(), timezone: z.string().max(60).optional(), isActive: z.boolean().optional() });
+export const userCreate = z.object({
+  email: z.string().email().max(254),
+  displayName: text(200).min(2),
+  departmentId: uuid.nullish(),
+  timezone: z.string().max(60).default('Asia/Manila'),
+});
+export const userUpdate = z.object({
+  displayName: text(200).min(2).optional(),
+  departmentId: uuid.nullish(),
+  timezone: z.string().max(60).optional(),
+  isActive: z.boolean().optional(),
+});
 export const rolesAssign = z.object({ roleCodes: z.array(z.string().max(60)).max(20) });
 export const rolePermissionsSet = z.object({ permissions: z.array(z.string().max(80)).max(100) });
 export const grantCreate = z.object({

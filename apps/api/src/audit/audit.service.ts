@@ -1,5 +1,12 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { GENESIS_HASH, HashableEvent, changedFields as diffFields, computeEventHash, redact, verifyChain } from '@audit/audit-logging';
+import {
+  GENESIS_HASH,
+  HashableEvent,
+  changedFields as diffFields,
+  computeEventHash,
+  redact,
+  verifyChain,
+} from '@audit/audit-logging';
 import { DbService } from '../db/db.service';
 import { currentContext } from '../common/context';
 import { uuidv7 } from '../common/uuid';
@@ -34,7 +41,9 @@ export class AuditService {
     const ctx = currentContext();
     // Serialise appends so the hash chain has a single total order.
     await this.db.query('SELECT pg_advisory_xact_lock($1)', [LOCK_KEY]);
-    const last = await this.db.maybeOne<{ event_hash: string }>('SELECT event_hash FROM audit_events ORDER BY seq DESC LIMIT 1');
+    const last = await this.db.maybeOne<{ event_hash: string }>(
+      'SELECT event_hash FROM audit_events ORDER BY seq DESC LIMIT 1',
+    );
     const prev = last?.event_hash ?? GENESIS_HASH;
     const before = i.before === undefined ? null : redact(i.before);
     const after = i.after === undefined ? null : redact(i.after);
@@ -63,17 +72,49 @@ export class AuditService {
       `INSERT INTO audit_events (id, occurred_at, actor_user_id, actor_subject, impersonator_user_id, action, entity_type, entity_id,
          entity_version, before_json, after_json, changed_fields, reason, correlation_id, source_ip, user_agent, source_app, metadata, prev_hash, event_hash)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)`,
-      [ev.id, ev.occurredAt, ev.actorUserId, ev.actorSubject, ev.impersonatorUserId, ev.action, ev.entityType, ev.entityId, ev.entityVersion,
-        ev.before === null ? null : JSON.stringify(ev.before), ev.after === null ? null : JSON.stringify(ev.after), ev.changedFields, ev.reason,
-        ev.correlationId, ev.sourceIp, ev.userAgent, ev.sourceApp, JSON.stringify(ev.metadata), prev, hash],
+      [
+        ev.id,
+        ev.occurredAt,
+        ev.actorUserId,
+        ev.actorSubject,
+        ev.impersonatorUserId,
+        ev.action,
+        ev.entityType,
+        ev.entityId,
+        ev.entityVersion,
+        ev.before === null ? null : JSON.stringify(ev.before),
+        ev.after === null ? null : JSON.stringify(ev.after),
+        ev.changedFields,
+        ev.reason,
+        ev.correlationId,
+        ev.sourceIp,
+        ev.userAgent,
+        ev.sourceApp,
+        JSON.stringify(ev.metadata),
+        prev,
+        hash,
+      ],
     );
     return ev.id;
   }
 
-  async search(f: { action?: string; entityType?: string; entityId?: string; actorUserId?: string; from?: string; to?: string; correlationId?: string; page: number; pageSize: number }) {
+  async search(f: {
+    action?: string;
+    entityType?: string;
+    entityId?: string;
+    actorUserId?: string;
+    from?: string;
+    to?: string;
+    correlationId?: string;
+    page: number;
+    pageSize: number;
+  }) {
     const where: string[] = [];
     const p: unknown[] = [];
-    const add = (sql: string, v: unknown) => { p.push(v); where.push(sql.replace('?', `$${p.length}`)); };
+    const add = (sql: string, v: unknown) => {
+      p.push(v);
+      where.push(sql.replace('?', `$${p.length}`));
+    };
     if (f.action) add('e.action = ?', f.action);
     if (f.entityType) add('e.entity_type = ?', f.entityType);
     if (f.entityId) add('e.entity_id = ?', f.entityId);
@@ -107,10 +148,27 @@ export class AuditService {
       );
       if (!rows.length) break;
       const events = rows.map((r) => ({
-        seq: r.seq, id: r.id, occurredAt: new Date(r.occurred_at).toISOString(), actorUserId: r.actor_user_id, actorSubject: r.actor_subject,
-        impersonatorUserId: r.impersonator_user_id, action: r.action, entityType: r.entity_type, entityId: r.entity_id, entityVersion: r.entity_version,
-        before: r.before_json, after: r.after_json, changedFields: r.changed_fields, reason: r.reason, correlationId: r.correlation_id,
-        sourceIp: r.source_ip, userAgent: r.user_agent, sourceApp: r.source_app, metadata: r.metadata, prevHash: r.prev_hash.trim(), eventHash: r.event_hash.trim(),
+        seq: r.seq,
+        id: r.id,
+        occurredAt: new Date(r.occurred_at).toISOString(),
+        actorUserId: r.actor_user_id,
+        actorSubject: r.actor_subject,
+        impersonatorUserId: r.impersonator_user_id,
+        action: r.action,
+        entityType: r.entity_type,
+        entityId: r.entity_id,
+        entityVersion: r.entity_version,
+        before: r.before_json,
+        after: r.after_json,
+        changedFields: r.changed_fields,
+        reason: r.reason,
+        correlationId: r.correlation_id,
+        sourceIp: r.source_ip,
+        userAgent: r.user_agent,
+        sourceApp: r.source_app,
+        metadata: r.metadata,
+        prevHash: r.prev_hash.trim(),
+        eventHash: r.event_hash.trim(),
       }));
       const res = verifyChain(events, prev);
       checked += res.checked;

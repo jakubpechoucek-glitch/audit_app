@@ -13,7 +13,16 @@ import { AllExceptionsFilter } from './http';
 import { IdempotencyInterceptor } from './idempotency';
 import { SettingsService } from './settings.service';
 
-const providers = [envProvider, DbService, AuditService, AccessService, SettingsService, NotificationService, WorkflowService, ApprovalService];
+const providers = [
+  envProvider,
+  DbService,
+  AuditService,
+  AccessService,
+  SettingsService,
+  NotificationService,
+  WorkflowService,
+  ApprovalService,
+];
 
 @Global()
 @Module({

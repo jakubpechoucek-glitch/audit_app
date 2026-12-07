@@ -8,7 +8,8 @@ import { IS_PUBLIC, PERMS_KEY } from './auth.types';
 import { SESSION_COOKIE, SessionService } from './session.service';
 
 const SAFE = new Set(['GET', 'HEAD', 'OPTIONS']);
-const safeEqual = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+const safeEqual = (a: string, b: string) =>
+  a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -30,7 +31,12 @@ export class AuthGuard implements CanActivate {
     if (!SAFE.has(req.method)) {
       const sent = req.headers['x-csrf-token'];
       if (typeof sent !== 'string' || !safeEqual(sent, user.csrf)) {
-        await this.audit.record({ action: 'AUTH_CSRF_REJECTED', actorUserId: user.id, metadata: { path: req.path, method: req.method }, detached: true });
+        await this.audit.record({
+          action: 'AUTH_CSRF_REJECTED',
+          actorUserId: user.id,
+          metadata: { path: req.path, method: req.method },
+          detached: true,
+        });
         throw forbidden('CSRF token missing or invalid', 'CSRF_INVALID');
       }
     }
@@ -45,17 +51,27 @@ export class AuthGuard implements CanActivate {
 
 @Injectable()
 export class PermissionsGuard implements CanActivate {
-  constructor(@Inject(Reflector) private readonly reflector: Reflector, @Inject(AuditService) private readonly audit: AuditService) {}
+  constructor(
+    @Inject(Reflector) private readonly reflector: Reflector,
+    @Inject(AuditService) private readonly audit: AuditService,
+  ) {}
 
   async canActivate(ctx: ExecutionContext): Promise<boolean> {
-    const required = this.reflector.getAllAndOverride<string[]>(PERMS_KEY, [ctx.getHandler(), ctx.getClass()]);
+    const required = this.reflector.getAllAndOverride<string[]>(PERMS_KEY, [
+      ctx.getHandler(),
+      ctx.getClass(),
+    ]);
     if (!required?.length) return true;
     const req = ctx.switchToHttp().getRequest();
     const user = req.user;
     if (!user) throw unauthorized();
     const missing = required.filter((p) => !user.permissions.has(p));
     if (missing.length) {
-      await this.audit.record({ action: 'AUTHZ_DENIED', metadata: { path: req.path, method: req.method, missing }, detached: true });
+      await this.audit.record({
+        action: 'AUTHZ_DENIED',
+        metadata: { path: req.path, method: req.method, missing },
+        detached: true,
+      });
       throw forbidden();
     }
     return true;

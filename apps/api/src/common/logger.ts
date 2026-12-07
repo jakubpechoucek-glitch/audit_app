@@ -10,12 +10,30 @@ export class JsonLogger implements LoggerService {
   private write(level: Level, message: unknown, ctx?: string, extra?: Record<string, unknown>) {
     if (LEVELS.indexOf(level) < LEVELS.indexOf(this.min)) return;
     const c = currentContext();
-    const line = { ts: new Date().toISOString(), level, ctx, msg: typeof message === 'string' ? message : JSON.stringify(message), correlationId: c.correlationId, actor: c.actorUserId, ...extra };
+    const line = {
+      ts: new Date().toISOString(),
+      level,
+      ctx,
+      msg: typeof message === 'string' ? message : JSON.stringify(message),
+      correlationId: c.correlationId,
+      actor: c.actorUserId,
+      ...extra,
+    };
     (level === 'error' ? process.stderr : process.stdout).write(JSON.stringify(line) + '\n');
   }
-  log(m: unknown, ctx?: string) { this.write('info', m, ctx); }
-  error(m: unknown, trace?: string, ctx?: string) { this.write('error', m, ctx, trace ? { trace } : undefined); }
-  warn(m: unknown, ctx?: string) { this.write('warn', m, ctx); }
-  debug(m: unknown, ctx?: string) { this.write('debug', m, ctx); }
-  verbose(m: unknown, ctx?: string) { this.write('debug', m, ctx); }
+  log(m: unknown, ctx?: string) {
+    this.write('info', m, ctx);
+  }
+  error(m: unknown, trace?: string, ctx?: string) {
+    this.write('error', m, ctx, trace ? { trace } : undefined);
+  }
+  warn(m: unknown, ctx?: string) {
+    this.write('warn', m, ctx);
+  }
+  debug(m: unknown, ctx?: string) {
+    this.write('debug', m, ctx);
+  }
+  verbose(m: unknown, ctx?: string) {
+    this.write('debug', m, ctx);
+  }
 }

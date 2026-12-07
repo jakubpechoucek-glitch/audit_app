@@ -13,7 +13,12 @@ export class DbService implements OnApplicationShutdown {
   readonly pool: Pool;
   constructor() {
     const env = loadEnv();
-    this.pool = new Pool({ connectionString: env.DATABASE_URL, max: 10, statement_timeout: 15_000, idle_in_transaction_session_timeout: 30_000 });
+    this.pool = new Pool({
+      connectionString: env.DATABASE_URL,
+      max: 10,
+      statement_timeout: 15_000,
+      idle_in_transaction_session_timeout: 30_000,
+    });
   }
 
   async query<T extends QueryResultRow = any>(sql: string, params: unknown[] = []): Promise<T[]> {
@@ -62,4 +67,6 @@ export class DbService implements OnApplicationShutdown {
 export type Row = Record<string, any>;
 
 /** Adapts DbService to the pg-like `{ rows }` shape used by seed helpers. */
-export const asQueryable = (db: DbService) => ({ query: async (sql: string, params: unknown[] = []) => ({ rows: await db.query(sql, params) }) });
+export const asQueryable = (db: DbService) => ({
+  query: async (sql: string, params: unknown[] = []) => ({ rows: await db.query(sql, params) }),
+});

@@ -20,4 +20,6 @@ export const PERMS_KEY = 'requiredPermissions';
 export const Public = () => SetMetadata(IS_PUBLIC, true);
 /** All listed permissions are required (AND). Enforced server-side by PermissionsGuard. */
 export const RequirePermissions = (...p: Permission[]) => SetMetadata(PERMS_KEY, p);
-export const CurrentUser = createParamDecorator((_d: unknown, ctx: ExecutionContext): AuthUser => ctx.switchToHttp().getRequest().user);
+export const CurrentUser = createParamDecorator(
+  (_d: unknown, ctx: ExecutionContext): AuthUser => ctx.switchToHttp().getRequest().user,
+);

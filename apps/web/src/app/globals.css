@@ -3,11 +3,34 @@
 @tailwind utilities;
 
 :root {
-  --background: 0 0% 100%; --foreground: 222 30% 12%; --card: 0 0% 100%; --card-foreground: 222 30% 12%;
-  --primary: 221 70% 33%; --primary-foreground: 0 0% 100%; --secondary: 214 25% 93%; --secondary-foreground: 222 30% 18%;
-  --muted: 214 20% 95%; --muted-foreground: 215 16% 38%; --accent: 214 30% 92%; --accent-foreground: 222 30% 12%;
-  --destructive: 0 70% 40%; --destructive-foreground: 0 0% 100%; --border: 214 20% 85%; --input: 214 20% 78%; --ring: 221 80% 45%;
+  --background: 0 0% 100%;
+  --foreground: 222 30% 12%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 30% 12%;
+  --primary: 221 70% 33%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 214 25% 93%;
+  --secondary-foreground: 222 30% 18%;
+  --muted: 214 20% 95%;
+  --muted-foreground: 215 16% 38%;
+  --accent: 214 30% 92%;
+  --accent-foreground: 222 30% 12%;
+  --destructive: 0 70% 40%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 214 20% 85%;
+  --input: 214 20% 78%;
+  --ring: 221 80% 45%;
 }
-body { @apply bg-background text-foreground antialiased; }
-:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
-@media print { nav, .no-print { display: none !important; } }
+body {
+  @apply bg-background text-foreground antialiased;
+}
+:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+@media print {
+  nav,
+  .no-print {
+    display: none !important;
+  }
+}

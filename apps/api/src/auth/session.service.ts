@@ -12,7 +12,10 @@ export const SESSION_COOKIE = 'ia_session';
 @Injectable()
 export class SessionService {
   private readonly key: Uint8Array;
-  constructor(@Inject(DbService) private readonly db: DbService, @Inject(ENV) private readonly env: Env) {
+  constructor(
+    @Inject(DbService) private readonly db: DbService,
+    @Inject(ENV) private readonly env: Env,
+  ) {
     this.key = new TextEncoder().encode(env.SESSION_SECRET);
   }
 
@@ -24,7 +27,13 @@ export class SessionService {
       `INSERT INTO user_sessions (id, user_id, auth_method, expires_at, source_ip, user_agent) VALUES ($1,$2,$3,$4,$5,$6)`,
       [sid, userId, method, expires, ip, ua?.slice(0, 300) ?? null],
     );
-    const token = await new SignJWT({ csrf }).setProtectedHeader({ alg: 'HS256' }).setSubject(userId).setJti(sid).setIssuedAt().setExpirationTime(Math.floor(expires.getTime() / 1000)).sign(this.key);
+    const token = await new SignJWT({ csrf })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setSubject(userId)
+      .setJti(sid)
+      .setIssuedAt()
+      .setExpirationTime(Math.floor(expires.getTime() / 1000))
+      .sign(this.key);
     return { token, sessionId: sid, expires, csrf };
   }
 
@@ -48,19 +57,37 @@ export class SessionService {
     );
     if (!row) return null;
     return {
-      id: row.id, email: row.email, displayName: row.display_name, timezone: row.timezone, departmentId: row.department_id,
-      roles: row.roles, permissions: new Set<string>(row.permissions), sessionId: sid, csrf: String(payload.csrf), authMethod: row.auth_method, idpSubject: row.idp_subject,
+      id: row.id,
+      email: row.email,
+      displayName: row.display_name,
+      timezone: row.timezone,
+      departmentId: row.department_id,
+      roles: row.roles,
+      permissions: new Set<string>(row.permissions),
+      sessionId: sid,
+      csrf: String(payload.csrf),
+      authMethod: row.auth_method,
+      idpSubject: row.idp_subject,
     };
   }
 
   async touch(sessionId: string) {
-    await this.db.query(`UPDATE user_sessions SET last_seen_at = now() WHERE id = $1 AND last_seen_at < now() - interval '1 minute'`, [sessionId]);
+    await this.db.query(
+      `UPDATE user_sessions SET last_seen_at = now() WHERE id = $1 AND last_seen_at < now() - interval '1 minute'`,
+      [sessionId],
+    );
   }
   async revoke(sessionId: string, reason: string) {
-    await this.db.query(`UPDATE user_sessions SET revoked_at = now(), revoked_reason = $2 WHERE id = $1 AND revoked_at IS NULL`, [sessionId, reason]);
+    await this.db.query(
+      `UPDATE user_sessions SET revoked_at = now(), revoked_reason = $2 WHERE id = $1 AND revoked_at IS NULL`,
+      [sessionId, reason],
+    );
   }
   async revokeAllForUser(userId: string, reason: string): Promise<number> {
-    const rows = await this.db.query(`UPDATE user_sessions SET revoked_at = now(), revoked_reason = $2 WHERE user_id = $1 AND revoked_at IS NULL RETURNING id`, [userId, reason]);
+    const rows = await this.db.query(
+      `UPDATE user_sessions SET revoked_at = now(), revoked_reason = $2 WHERE user_id = $1 AND revoked_at IS NULL RETURNING id`,
+      [userId, reason],
+    );
     return rows.length;
   }
 

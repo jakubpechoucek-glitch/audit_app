@@ -10,7 +10,11 @@ import { createStorage, STORAGE } from './storage';
 @Module({
   imports: [AssessmentsModule],
   controllers: [AttachmentsController],
-  providers: [AttachmentsService, { provide: STORAGE, inject: [ENV], useFactory: (e: Env) => createStorage(e) }, { provide: SCANNER, inject: [ENV], useFactory: (e: Env) => createScanner(e) }],
+  providers: [
+    AttachmentsService,
+    { provide: STORAGE, inject: [ENV], useFactory: (e: Env) => createStorage(e) },
+    { provide: SCANNER, inject: [ENV], useFactory: (e: Env) => createScanner(e) },
+  ],
   exports: [AttachmentsService],
 })
 export class AttachmentsModule {}

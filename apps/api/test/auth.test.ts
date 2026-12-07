@@ -19,7 +19,9 @@ describe('authentication', () => {
     expect((await t.anonymous().get('/api/health/ready')).body.status).toBe('ready');
   });
   it('dev login works only for dev users and exposes roles + permissions', async () => {
-    expect((await t.anonymous().post('/api/auth/dev/login').send({ email: 'nobody@test.invalid' })).status).toBe(403);
+    expect(
+      (await t.anonymous().post('/api/auth/dev/login').send({ email: 'nobody@test.invalid' })).status,
+    ).toBe(403);
     const c = await t.as('auth-auditor');
     const me = await c.get('/api/auth/me');
     expect(me.status).toBe(200);
@@ -59,13 +61,19 @@ describe('authorization is enforced by the API', () => {
     const c = await t.as('auth-auditor');
     const res = await c.get('/api/audit-events');
     expect(res.status).toBe(403);
-    const ev = await t.db.query(`SELECT 1 FROM audit_events WHERE action='AUTHZ_DENIED' AND actor_user_id=$1`, [c.userId]);
+    const ev = await t.db.query(
+      `SELECT 1 FROM audit_events WHERE action='AUTHZ_DENIED' AND actor_user_id=$1`,
+      [c.userId],
+    );
     expect(ev.length).toBeGreaterThan(0);
   });
   it('system administrator can read the audit log and access to it is itself logged', async () => {
     const c = await t.as('auth-admin');
     expect((await c.get('/api/audit-events?pageSize=5')).status).toBe(200);
-    const ev = await t.db.query(`SELECT 1 FROM audit_events WHERE action='AUDIT_LOG_VIEWED' AND actor_user_id=$1`, [c.userId]);
+    const ev = await t.db.query(
+      `SELECT 1 FROM audit_events WHERE action='AUDIT_LOG_VIEWED' AND actor_user_id=$1`,
+      [c.userId],
+    );
     expect(ev.length).toBeGreaterThan(0);
   });
   it('audit chain verifies after all events written so far', async () => {

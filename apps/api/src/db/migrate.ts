@@ -7,11 +7,19 @@ export function migrationsDir(): string {
   return resolve(process.env.MIGRATIONS_DIR ?? join(__dirname, '../../../../infra/migrations'));
 }
 
-export interface MigrationResult { applied: string[]; skipped: string[] }
+export interface MigrationResult {
+  applied: string[];
+  skipped: string[];
+}
 
 /** Forward-only SQL migrations with checksum verification. Never uses ORM schema sync. */
-export async function runMigrations(connectionString: string, dir = migrationsDir()): Promise<MigrationResult> {
-  const files = readdirSync(dir).filter((f) => /^\d+_.+\.sql$/.test(f)).sort();
+export async function runMigrations(
+  connectionString: string,
+  dir = migrationsDir(),
+): Promise<MigrationResult> {
+  const files = readdirSync(dir)
+    .filter((f) => /^\d+_.+\.sql$/.test(f))
+    .sort();
   const client = new Client({ connectionString });
   await client.connect();
   const applied: string[] = [];
@@ -21,14 +29,18 @@ export async function runMigrations(connectionString: string, dir = migrationsDi
     await client.query(`CREATE TABLE IF NOT EXISTS schema_migrations (
       name text PRIMARY KEY, checksum text NOT NULL, applied_at timestamptz NOT NULL DEFAULT now())`);
     const done = new Map<string, string>(
-      (await client.query('SELECT name, checksum FROM schema_migrations')).rows.map((r) => [r.name, r.checksum]),
+      (await client.query('SELECT name, checksum FROM schema_migrations')).rows.map((r) => [
+        r.name,
+        r.checksum,
+      ]),
     );
     for (const f of files) {
       const sql = readFileSync(join(dir, f), 'utf8');
       const checksum = createHash('sha256').update(sql).digest('hex');
       const prev = done.get(f);
       if (prev) {
-        if (prev !== checksum) throw new Error(`Migration ${f} was modified after being applied (checksum mismatch)`);
+        if (prev !== checksum)
+          throw new Error(`Migration ${f} was modified after being applied (checksum mismatch)`);
         skipped.push(f);
         continue;
       }

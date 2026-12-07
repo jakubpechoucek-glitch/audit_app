@@ -1,5 +1,10 @@
 import { Module } from '@nestjs/common';
-import { ApprovalsController, AssessmentsController, CalibrationController, CyclesController } from './assessments.controller';
+import {
+  ApprovalsController,
+  AssessmentsController,
+  CalibrationController,
+  CyclesController,
+} from './assessments.controller';
 import { AssessmentsService } from './assessments.service';
 import { CalibrationService } from './calibration.service';
 import { CyclesService } from '../cycles/cycles.service';

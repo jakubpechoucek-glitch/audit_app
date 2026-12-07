@@ -9,8 +9,11 @@ import { DbService } from '../db/db.service';
 @Controller('health')
 export class HealthController {
   constructor(@Inject(DbService) private readonly db: DbService) {}
-  @Public() @Get('live') live() { return { status: 'ok' }; }
-  @Public() @Get('ready')
+  @Public() @Get('live') live() {
+    return { status: 'ok' };
+  }
+  @Public()
+  @Get('ready')
   async ready() {
     try {
       await this.db.ping();

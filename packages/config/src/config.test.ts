@@ -19,7 +19,16 @@ describe('loadEnv', () => {
   });
   it('refuses filesystem storage and dev secrets in production', () => {
     expect(() =>
-      loadEnv({ ...base, SESSION_SECRET: 'dev-only-'.padEnd(40, 'x'), APP_ENV: 'production', AUTH_MODE: 'oidc', OIDC_ISSUER: 'a', OIDC_CLIENT_ID: 'b', OIDC_CLIENT_SECRET: 'c', OIDC_REDIRECT_URI: 'd' }),
+      loadEnv({
+        ...base,
+        SESSION_SECRET: 'dev-only-'.padEnd(40, 'x'),
+        APP_ENV: 'production',
+        AUTH_MODE: 'oidc',
+        OIDC_ISSUER: 'a',
+        OIDC_CLIENT_ID: 'b',
+        OIDC_CLIENT_SECRET: 'c',
+        OIDC_REDIRECT_URI: 'd',
+      }),
     ).toThrow(/development secret|Filesystem/);
   });
   it('rejects short session secrets', () => {

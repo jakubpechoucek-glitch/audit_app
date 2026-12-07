@@ -14,7 +14,10 @@ import { AdminService } from './admin.service';
   exports: [QueueService, OutboxDispatcher],
 })
 export class AdminModule implements OnApplicationBootstrap {
-  constructor(@Inject(QueueService) private readonly queue: QueueService, @Inject(OutboxDispatcher) private readonly outbox: OutboxDispatcher) {}
+  constructor(
+    @Inject(QueueService) private readonly queue: QueueService,
+    @Inject(OutboxDispatcher) private readonly outbox: OutboxDispatcher,
+  ) {}
   async onApplicationBootstrap() {
     // Channel adapter for notification events: mock delivery (Teams / Outlook stay disabled until approved).
     this.queue.register('notification.created', async () => undefined);

@@ -20,14 +20,27 @@ export interface IdTokenClaims {
  * Validates an OIDC id_token: signature (via JWKS), issuer, audience, expiry (jose) and nonce.
  * Exported separately so it can be unit-tested with a locally generated key set.
  */
-export async function validateIdToken(idToken: string, opts: { jwks: JWTVerifyGetKey; issuer: string; clientId: string; nonce: string }): Promise<IdTokenClaims> {
-  const { payload } = await jwtVerify(idToken, opts.jwks, { issuer: opts.issuer, audience: opts.clientId, algorithms: ['RS256', 'ES256', 'PS256'], clockTolerance: 30 });
+export async function validateIdToken(
+  idToken: string,
+  opts: { jwks: JWTVerifyGetKey; issuer: string; clientId: string; nonce: string },
+): Promise<IdTokenClaims> {
+  const { payload } = await jwtVerify(idToken, opts.jwks, {
+    issuer: opts.issuer,
+    audience: opts.clientId,
+    algorithms: ['RS256', 'ES256', 'PS256'],
+    clockTolerance: 30,
+  });
   if (payload.nonce !== opts.nonce) throw new Error('nonce mismatch');
   if (!payload.sub) throw new Error('missing sub');
   return payload as unknown as IdTokenClaims;
 }
 
-interface Discovery { authorization_endpoint: string; token_endpoint: string; jwks_uri: string; issuer: string }
+interface Discovery {
+  authorization_endpoint: string;
+  token_endpoint: string;
+  jwks_uri: string;
+  issuer: string;
+}
 
 @Injectable()
 export class OidcService {
@@ -39,7 +52,9 @@ export class OidcService {
   }
 
   private async disco(): Promise<Discovery> {
-    this.discovery ??= fetch(`${this.env.OIDC_ISSUER!.replace(/\/$/, '')}/.well-known/openid-configuration`).then((r) => {
+    this.discovery ??= fetch(
+      `${this.env.OIDC_ISSUER!.replace(/\/$/, '')}/.well-known/openid-configuration`,
+    ).then((r) => {
       if (!r.ok) throw new Error(`OIDC discovery failed: ${r.status}`);
       return r.json() as Promise<Discovery>;
     });
@@ -53,17 +68,28 @@ export class OidcService {
     const nonce = randomBytes(24).toString('base64url');
     const verifier = randomBytes(48).toString('base64url');
     const challenge = createHash('sha256').update(verifier).digest('base64url');
-    const txn = await new SignJWT({ state, nonce, verifier }).setProtectedHeader({ alg: 'HS256' }).setExpirationTime('10m').sign(this.key);
+    const txn = await new SignJWT({ state, nonce, verifier })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setExpirationTime('10m')
+      .sign(this.key);
     const url = new URL(d.authorization_endpoint);
     url.search = new URLSearchParams({
-      client_id: this.env.OIDC_CLIENT_ID!, response_type: 'code', redirect_uri: this.env.OIDC_REDIRECT_URI!, response_mode: 'query',
-      scope: 'openid profile email', state, nonce, code_challenge: challenge, code_challenge_method: 'S256',
+      client_id: this.env.OIDC_CLIENT_ID!,
+      response_type: 'code',
+      redirect_uri: this.env.OIDC_REDIRECT_URI!,
+      response_mode: 'query',
+      scope: 'openid profile email',
+      state,
+      nonce,
+      code_challenge: challenge,
+      code_challenge_method: 'S256',
     }).toString();
     return { url: url.toString(), txn };
   }
 
   async complete(q: { code?: string; state?: string }, txnCookie?: string): Promise<IdTokenClaims> {
-    if (!q.code || !q.state || !txnCookie) throw badRequest('OIDC_BAD_CALLBACK', 'Missing code, state or transaction cookie');
+    if (!q.code || !q.state || !txnCookie)
+      throw badRequest('OIDC_BAD_CALLBACK', 'Missing code, state or transaction cookie');
     let txn: { state: string; nonce: string; verifier: string };
     try {
       txn = (await jwtVerify(txnCookie, this.key, { algorithms: ['HS256'] })).payload as any;
@@ -75,14 +101,26 @@ export class OidcService {
     const res = await fetch(d.token_endpoint, {
       method: 'POST',
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ grant_type: 'authorization_code', code: q.code, redirect_uri: this.env.OIDC_REDIRECT_URI!, client_id: this.env.OIDC_CLIENT_ID!, client_secret: this.env.OIDC_CLIENT_SECRET!, code_verifier: txn.verifier }),
+      body: new URLSearchParams({
+        grant_type: 'authorization_code',
+        code: q.code,
+        redirect_uri: this.env.OIDC_REDIRECT_URI!,
+        client_id: this.env.OIDC_CLIENT_ID!,
+        client_secret: this.env.OIDC_CLIENT_SECRET!,
+        code_verifier: txn.verifier,
+      }),
     });
     if (!res.ok) throw badRequest('OIDC_TOKEN_EXCHANGE_FAILED', 'Token exchange failed');
     const tok = (await res.json()) as { id_token?: string };
     if (!tok.id_token) throw badRequest('OIDC_NO_ID_TOKEN', 'No id_token returned');
     this.jwks ??= createRemoteJWKSet(new URL(d.jwks_uri));
     try {
-      return await validateIdToken(tok.id_token, { jwks: this.jwks, issuer: d.issuer, clientId: this.env.OIDC_CLIENT_ID!, nonce: txn.nonce });
+      return await validateIdToken(tok.id_token, {
+        jwks: this.jwks,
+        issuer: d.issuer,
+        clientId: this.env.OIDC_CLIENT_ID!,
+        nonce: txn.nonce,
+      });
     } catch (e) {
       throw badRequest('OIDC_INVALID_ID_TOKEN', `id_token rejected: ${(e as Error).message}`);
     }
