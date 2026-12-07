@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.next/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+/references/
+/storage/
+.turbo/
+playwright-report/
+test-results/
+sbom/

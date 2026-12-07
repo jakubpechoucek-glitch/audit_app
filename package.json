@@ -1,0 +1,39 @@
+{
+  "name": "internal-audit-platform",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build:packages": "pnpm -r --filter './packages/*' --if-present run build",
+    "build": "pnpm build:packages && pnpm --filter @audit/api build && pnpm --filter @audit/web build",
+    "dev": "pnpm build:packages && pnpm -r --parallel --filter @audit/api --filter @audit/web run dev",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm build:packages && pnpm -r --if-present run typecheck",
+    "test": "pnpm build:packages && pnpm -r --if-present run test",
+    "db:setup-local": "bash scripts/setup-local-db.sh",
+    "db:migrate": "pnpm --filter @audit/api db:migrate",
+    "db:seed": "pnpm --filter @audit/api db:seed",
+    "openapi": "pnpm --filter @audit/api openapi",
+    "sbom": "bash scripts/sbom.sh"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "eslint": "^9.17.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.18.2"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@swc/core",
+      "esbuild",
+      "msgpackr-extract",
+      "protobufjs"
+    ]
+  }
+}
