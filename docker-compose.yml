@@ -78,6 +78,7 @@ services:
       REDIS_URL: redis://redis:6379
       STORAGE_DRIVER: s3
       S3_ENDPOINT: http://minio:9000
+      S3_SSE: none # local MinIO has no KMS; keep AES256/aws:kms on real S3
       S3_BUCKET: ${S3_BUCKET:-audit-evidence}
       S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-minioadmin}
       S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-minioadmin}

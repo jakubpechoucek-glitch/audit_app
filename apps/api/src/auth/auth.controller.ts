@@ -6,7 +6,7 @@ import type { Env } from '@audit/config';
 import { devLogin } from '@audit/contracts';
 import { AuditService } from '../audit/audit.service';
 import { currentContext } from '../common/context';
-import { ENV } from '../common/env';
+import { ENV, getEnv } from '../common/env';
 import { badRequest, forbidden } from '../common/errors';
 import { ZBody } from '../common/zod';
 import { DbService } from '../db/db.service';
@@ -61,7 +61,7 @@ export class AuthController {
   }
 
   @Public()
-  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @Throttle({ default: { limit: getEnv().AUTH_RATE_LIMIT_PER_MINUTE, ttl: 60_000 } })
   @Get('oidc/login')
   async oidcLogin(@Res() res: Response) {
     if (this.env.AUTH_MODE !== 'oidc') throw badRequest('OIDC_DISABLED', 'OIDC is not enabled');
@@ -77,7 +77,7 @@ export class AuthController {
   }
 
   @Public()
-  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @Throttle({ default: { limit: getEnv().AUTH_RATE_LIMIT_PER_MINUTE, ttl: 60_000 } })
   @Get('oidc/callback')
   async oidcCallback(
     @Query() q: { code?: string; state?: string; error?: string },
@@ -170,7 +170,7 @@ export class DevAuthController {
   }
 
   @Public()
-  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @Throttle({ default: { limit: getEnv().AUTH_RATE_LIMIT_PER_MINUTE, ttl: 60_000 } })
   @Post('login')
   async login(@ZBody(devLogin) body: { email: string }, @Res({ passthrough: true }) res: Response) {
     this.guard();

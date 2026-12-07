@@ -60,7 +60,7 @@ export class S3Storage implements StorageAdapter {
         Key: key,
         Body: body,
         ContentType: contentType,
-        ServerSideEncryption: 'AES256',
+        ...(this.env.S3_SSE && this.env.S3_SSE !== 'none' ? { ServerSideEncryption: this.env.S3_SSE } : {}),
       }),
     );
     return { versionId: r.VersionId };

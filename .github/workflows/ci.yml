@@ -7,6 +7,9 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     services:
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
       postgres:
         image: postgres:16
         env: { POSTGRES_PASSWORD: postgres }
@@ -26,7 +29,21 @@ jobs:
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck
-      - run: pnpm --filter @audit/api test:coverage
+      - name: Start MinIO and ClamAV (integration test services)
+        run: |
+          docker run -d --name minio -p 9000:9000 -e MINIO_ROOT_USER=minioadmin -e MINIO_ROOT_PASSWORD=minioadmin \
+            minio/minio server /data
+          docker run -d --name clamav -p 3310:3310 clamav/clamav:stable
+          for i in $(seq 1 60); do curl -sf http://localhost:9000/minio/health/ready && break; sleep 2; done
+          for i in $(seq 1 90); do [ "$(echo PING | nc -w 2 localhost 3310)" = "PONG" ] && break; sleep 4; done
+          echo PING | nc -w 2 localhost 3310
+      - name: API tests with coverage (incl. real Redis, MinIO, ClamAV)
+        env:
+          INTEGRATION_REDIS_URL: redis://localhost:6379
+          INTEGRATION_S3_ENDPOINT: http://localhost:9000
+          INTEGRATION_CLAMAV_HOST: localhost
+          INTEGRATION_CLAMAV_PORT: '3310'
+        run: pnpm --filter @audit/api test:coverage
       - run: pnpm build
       - name: UI end-to-end tests (Playwright)
         run: |

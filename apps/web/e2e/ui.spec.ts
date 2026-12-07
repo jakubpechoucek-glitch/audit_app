@@ -1,6 +1,18 @@
 import { expect, test } from '@playwright/test';
 import { signInAs } from './helpers';
 
+test.describe('web security headers', () => {
+  test('pages are served with a CSP, frame and sniffing protection', async ({ request }) => {
+    const r = await request.get('/login');
+    const h = r.headers();
+    expect(h['content-security-policy']).toContain("default-src 'self'");
+    expect(h['content-security-policy']).toContain("frame-ancestors 'none'");
+    expect(h['content-security-policy']).toContain("object-src 'none'");
+    expect(h['x-content-type-options']).toBe('nosniff');
+    expect(h['x-powered-by']).toBeUndefined();
+  });
+});
+
 test.describe('access and navigation', () => {
   test('unauthenticated users are sent to sign-in; dev banner is shown', async ({ page }) => {
     await page.goto('/cycles');

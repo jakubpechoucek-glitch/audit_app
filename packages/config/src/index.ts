@@ -64,6 +64,8 @@ export const envSchema = z
     S3_BUCKET: z.string().default('audit-evidence'),
     S3_ACCESS_KEY_ID: z.string().optional(),
     S3_SECRET_ACCESS_KEY: z.string().optional(),
+    // Server-side encryption header. AWS S3: AES256 or aws:kms. Local MinIO without a KMS rejects it: use none.
+    S3_SSE: z.enum(['none', 'AES256', 'aws:kms']).default('AES256'),
     S3_FORCE_PATH_STYLE: bool.default('true'),
     MAX_UPLOAD_MB: z.coerce.number().positive().default(25),
     ALLOWED_UPLOAD_MIME: csv.default(
