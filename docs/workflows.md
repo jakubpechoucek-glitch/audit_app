@@ -3,6 +3,7 @@
 State machines are rows in `workflow_transitions` (seeded in `seed-reference.ts`, **default design – NEEDS_BUSINESS_CONFIRMATION**).
 
 ## Assessment
+
 ```mermaid
 stateDiagram-v2
   [*] --> DRAFT
@@ -18,10 +19,12 @@ stateDiagram-v2
   PENDING_APPROVAL --> RETURNED: reject (comment)
   APPROVED --> LOCKED: lock
 ```
+
 A composite override raises a separate `COMPOSITE_OVERRIDE` approval (permission `assessment.override.approve`).
 Editing an assessment after an approval was requested marks the open approval `STALE_APPROVAL`.
 
 ## Cycle
+
 ```mermaid
 stateDiagram-v2
   [*] --> DRAFT
@@ -36,6 +39,7 @@ stateDiagram-v2
 ```
 
 ## Plan version
+
 ```mermaid
 stateDiagram-v2
   [*] --> DRAFT
@@ -49,6 +53,7 @@ stateDiagram-v2
 ```
 
 ## Approval request (any subject)
+
 ```mermaid
 sequenceDiagram
   participant A as Requester

@@ -47,17 +47,17 @@ pnpm openapi                     # regenerates docs/openapi.json
 
 ## Layout
 
-| Path | Purpose |
-|---|---|
-| `apps/api` | NestJS API (auth, universe, risk config, assessments, approvals, plans, attachments, audit, admin) |
-| `apps/web` | Next.js App Router UI (Tailwind, TanStack Query, React Hook Form + Zod) |
-| `packages/contracts` | Zod schemas shared by API and web |
-| `packages/authorization` | Permissions, default roles, resource-level access decisions |
-| `packages/audit-logging` | Canonical JSON + SHA-256 hash chain |
-| `packages/config` | Environment validation |
-| `packages/ui` | shadcn-style component library |
-| `infra/migrations` | Hand-written SQL migrations (checksummed) · `infra/docker` Dockerfiles, DB role init |
-| `docs/` | Architecture, security, threat model, matrices, ADRs, OpenAPI |
+| Path                     | Purpose                                                                                            |
+| ------------------------ | -------------------------------------------------------------------------------------------------- |
+| `apps/api`               | NestJS API (auth, universe, risk config, assessments, approvals, plans, attachments, audit, admin) |
+| `apps/web`               | Next.js App Router UI (Tailwind, TanStack Query, React Hook Form + Zod)                            |
+| `packages/contracts`     | Zod schemas shared by API and web                                                                  |
+| `packages/authorization` | Permissions, default roles, resource-level access decisions                                        |
+| `packages/audit-logging` | Canonical JSON + SHA-256 hash chain                                                                |
+| `packages/config`        | Environment validation                                                                             |
+| `packages/ui`            | shadcn-style component library                                                                     |
+| `infra/migrations`       | Hand-written SQL migrations (checksummed) · `infra/docker` Dockerfiles, DB role init               |
+| `docs/`                  | Architecture, security, threat model, matrices, ADRs, OpenAPI                                      |
 
 ## Documentation
 

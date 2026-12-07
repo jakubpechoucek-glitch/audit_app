@@ -43,12 +43,13 @@ Also: `teams`, `team_members`, `system_settings`, `status_history` (append-only)
 `data_retention_rules`, `idempotency_keys`, `import_jobs`, `ai_suggestions`.
 
 ## Key rules
+
 - **Entity**: versioned (`auditable_entity_versions`), classification, owner, department/segment, soft-state `ACTIVE/RETIRED`.
 - **Cycle**: `DRAFT → DATA_COLLECTION → CALIBRATION → PENDING_APPROVAL → APPROVED → LOCKED`; approved cycles are immutable –
   changes happen through a **revision** (new cycle row, carries approved work forward with reason + approval trail).
 - **Assessment**: one per entity per cycle; one item per risk category (14 seeded); inherent rating × control effectiveness →
   residual via the **matrix** of the pinned rule set; composite = weighted average mapped by thresholds.
-- **Override**: `composite_overrides` stores proposed rating + reason + approval; the *calculated* rating is never overwritten –
+- **Override**: `composite_overrides` stores proposed rating + reason + approval; the _calculated_ rating is never overwritten –
   the UI shows `Calculated → Final`.
 - **Plan**: one plan per cycle; versions `DRAFT/REVIEW/PENDING_APPROVAL/APPROVED/REVISED/SUPERSEDED`; items `PENDING/INCLUDED/EXCLUDED`
   (exclusion requires justification – enforced in the API and by a DB check).

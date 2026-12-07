@@ -1,7 +1,7 @@
 # Deployment
 
 1. **Build images**: `infra/docker/api.Dockerfile` (API + migration runner), `infra/docker/web.Dockerfile` (Next standalone;
-   `API_URL` build arg sets the `/api` rewrite target). *Images were not built in the authoring sandbox.*
+   `API_URL` build arg sets the `/api` rewrite target). _Images were not built in the authoring sandbox._
 2. **Database**: PostgreSQL 16; run `infra/docker/postgres/10-roles.sh` logic once (roles `audit_migrator`, `audit_app`, strong
    unique passwords). Run the migration job with `MIGRATION_DATABASE_URL` (migrator role) before every release:
    `node dist/db/migrate-cli.js` (checksummed, advisory-locked, idempotent). Then

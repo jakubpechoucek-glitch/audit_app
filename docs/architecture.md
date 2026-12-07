@@ -13,8 +13,9 @@ flowchart LR
 ```
 
 ## Principles
+
 - **Modular monolith.** Feature modules (`universe`, `risk-config`, `assessments`, `plans`, `attachments`, `admin`) are registered
-  through `apps/api/src/features.ts`; future modules are stubs surfaced as *Not enabled* (`/admin/modules`).
+  through `apps/api/src/features.ts`; future modules are stubs surfaced as _Not enabled_ (`/admin/modules`).
 - **Rules are data.** Scoring rule sets, rating scales, categories, workflows, approval steps, settings and retention rules are
   versioned tables. Calculations (`src/domain`) are pure functions fed by a rule set – no thresholds in code paths.
 - **Two DB roles.** `audit_migrator` owns the schema and runs migrations; `audit_app` has DML only. `audit_events` and
@@ -27,14 +28,17 @@ flowchart LR
 - **Contracts first.** Zod schemas in `packages/contracts` validate on both sides; OpenAPI is generated from controllers.
 
 ## Request pipeline
+
 correlation id → security headers/CORS → rate limit → session cookie JWT (re-checked against `user_sessions`) → CSRF header on
 mutations → permission guard → resource-level decision (service) → validated DTO → transaction → domain/workflow → audit events.
 
 ## Web
+
 Next.js 15 App Router; client-side `AuthGate` loads `/api/auth/me` (user, permissions, CSRF token). Pages use TanStack Query;
 forms use React Hook Form + Zod. The assessment editor autosaves each category (900 ms debounce), sends `expectedVersion`,
 handles conflicts, warns on unsaved changes (`beforeunload`) and supports `Alt+↑/↓` and `Ctrl+S`.
 
 ## Observability
+
 Structured JSON logs with correlation id and actor; `/api/health/live` and `/ready` (DB check); optional OpenTelemetry via
 `OTEL_EXPORTER_OTLP_ENDPOINT` (packages loaded lazily).

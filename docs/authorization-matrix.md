@@ -6,47 +6,47 @@ Roles and permissions are data (`roles`, `permissions`, `role_permissions`); adm
 
 ## Role × permission
 
-| Permission | System Administrator | Head of Internal Audit | Audit Manager | Audit Team Lead | Auditor | Audit Client / Business Owner | Issue Owner | Action Owner | Read-only Reviewer | Audit Committee Viewer |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| `dashboard.view` – View role-aware dashboards |  | ✔ | ✔ | ✔ | ✔ |  |  |  | ✔ | ✔ |
-| `cycle.view` – View audit cycles |  | ✔ | ✔ | ✔ | ✔ |  |  |  | ✔ | ✔ |
-| `cycle.manage` – Create audit cycles and drive their lifecycle |  | ✔ | ✔ |  |  |  |  |  |  |  |
-| `cycle.approve` – Approve audit cycles and cycle revisions |  | ✔ |  |  |  |  |  |  |  |  |
-| `universe.view.all` – View auditable entities (subject to confidentiality rules) |  | ✔ | ✔ | ✔ | ✔ |  |  |  | ✔ | ✔ |
-| `universe.view.own` – View only auditable entities owned by / granted to the user or their department |  |  |  |  |  | ✔ | ✔ | ✔ |  |  |
-| `universe.view.confidential` – View CONFIDENTIAL entities without an explicit grant |  | ✔ | ✔ |  |  |  |  |  |  |  |
-| `universe.view.restricted` – View RESTRICTED entities without an explicit grant |  | ✔ |  |  |  |  |  |  |  |  |
-| `universe.manage` – Create, edit and archive auditable entities |  | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |
-| `universe.import` – Bulk import auditable entities |  | ✔ | ✔ |  | ✔ |  |  |  |  |  |
-| `universe.export` – Export auditable entities |  | ✔ | ✔ |  |  |  |  |  |  |  |
-| `assessment.view` – View risk assessments |  | ✔ | ✔ | ✔ | ✔ |  |  |  | ✔ | ✔ |
-| `assessment.view.wip` – View assessments that are not yet approved (drafts, in review) |  | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |
-| `assessment.create` – Create risk assessments |  | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |
-| `assessment.edit` – Edit draft / returned assessments |  | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |
-| `assessment.submit` – Submit assessments for review |  | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |
-| `assessment.review` – Review, return and comment on assessments |  | ✔ | ✔ | ✔ |  |  |  |  |  |  |
-| `assessment.calibrate` – Run calibration sessions and propose / decide calibration changes |  | ✔ | ✔ |  |  |  |  |  |  |  |
-| `assessment.approve` – Approve assessments |  | ✔ | ✔ |  |  |  |  |  |  |  |
-| `assessment.lock` – Lock approved assessments |  | ✔ |  |  |  |  |  |  |  |  |
-| `assessment.override.request` – Request a manual override of a calculated composite rating |  | ✔ | ✔ |  |  |  |  |  |  |  |
-| `assessment.override.approve` – Approve composite rating overrides |  | ✔ |  |  |  |  |  |  |  |  |
-| `plan.view` – View approved annual audit plans |  | ✔ | ✔ | ✔ | ✔ |  |  |  | ✔ | ✔ |
-| `plan.view.draft` – View draft / in-review annual audit plans |  | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |
-| `plan.create` – Generate and revise annual audit plans |  | ✔ | ✔ |  |  |  |  |  |  |  |
-| `plan.edit` – Edit annual audit plan items |  | ✔ | ✔ | ✔ |  |  |  |  |  |  |
-| `plan.review` – Move annual audit plans through review |  | ✔ | ✔ |  |  |  |  |  |  |  |
-| `plan.approve` – Approve annual audit plans |  | ✔ |  |  |  |  |  |  |  |  |
-| `plan.export` – Export annual audit plans |  | ✔ | ✔ |  |  |  |  |  |  |  |
-| `config.view` – View risk configuration (categories, scales, scoring rules) | ✔ | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |
-| `config.manage` – Manage risk categories, scales, scoring rules and workflow settings |  | ✔ |  |  |  |  |  |  |  |  |
-| `attachment.view` – View / download attachments of accessible records |  | ✔ | ✔ | ✔ | ✔ |  |  |  | ✔ |  |
-| `attachment.upload` – Upload attachments and evidence |  | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |
-| `auditlog.view` – View the immutable audit log | ✔ | ✔ |  |  |  |  |  |  |  |  |
-| `auditlog.export` – Export the immutable audit log |  | ✔ |  |  |  |  |  |  |  |  |
-| `admin.users` – Administer users and role assignments | ✔ |  |  |  |  |  |  |  |  |  |
-| `admin.roles` – Administer roles and role permissions | ✔ |  |  |  |  |  |  |  |  |  |
-| `admin.access_review` – Run access reviews and manage access grants | ✔ | ✔ |  |  |  |  |  |  |  |  |
-| `admin.modules.view` – View feature modules and integrations status | ✔ |  |  |  |  |  |  |  |  |  |
+| Permission                                                                                            | System Administrator | Head of Internal Audit | Audit Manager | Audit Team Lead | Auditor | Audit Client / Business Owner | Issue Owner | Action Owner | Read-only Reviewer | Audit Committee Viewer |
+| ----------------------------------------------------------------------------------------------------- | :------------------: | :--------------------: | :-----------: | :-------------: | :-----: | :---------------------------: | :---------: | :----------: | :----------------: | :--------------------: |
+| `dashboard.view` – View role-aware dashboards                                                         |                      |           ✔            |       ✔       |        ✔        |    ✔    |                               |             |              |         ✔          |           ✔            |
+| `cycle.view` – View audit cycles                                                                      |                      |           ✔            |       ✔       |        ✔        |    ✔    |                               |             |              |         ✔          |           ✔            |
+| `cycle.manage` – Create audit cycles and drive their lifecycle                                        |                      |           ✔            |       ✔       |                 |         |                               |             |              |                    |                        |
+| `cycle.approve` – Approve audit cycles and cycle revisions                                            |                      |           ✔            |               |                 |         |                               |             |              |                    |                        |
+| `universe.view.all` – View auditable entities (subject to confidentiality rules)                      |                      |           ✔            |       ✔       |        ✔        |    ✔    |                               |             |              |         ✔          |           ✔            |
+| `universe.view.own` – View only auditable entities owned by / granted to the user or their department |                      |                        |               |                 |         |               ✔               |      ✔      |      ✔       |                    |                        |
+| `universe.view.confidential` – View CONFIDENTIAL entities without an explicit grant                   |                      |           ✔            |       ✔       |                 |         |                               |             |              |                    |                        |
+| `universe.view.restricted` – View RESTRICTED entities without an explicit grant                       |                      |           ✔            |               |                 |         |                               |             |              |                    |                        |
+| `universe.manage` – Create, edit and archive auditable entities                                       |                      |           ✔            |       ✔       |        ✔        |    ✔    |                               |             |              |                    |                        |
+| `universe.import` – Bulk import auditable entities                                                    |                      |           ✔            |       ✔       |                 |    ✔    |                               |             |              |                    |                        |
+| `universe.export` – Export auditable entities                                                         |                      |           ✔            |       ✔       |                 |         |                               |             |              |                    |                        |
+| `assessment.view` – View risk assessments                                                             |                      |           ✔            |       ✔       |        ✔        |    ✔    |                               |             |              |         ✔          |           ✔            |
+| `assessment.view.wip` – View assessments that are not yet approved (drafts, in review)                |                      |           ✔            |       ✔       |        ✔        |    ✔    |                               |             |              |                    |                        |
+| `assessment.create` – Create risk assessments                                                         |                      |           ✔            |       ✔       |        ✔        |    ✔    |                               |             |              |                    |                        |
+| `assessment.edit` – Edit draft / returned assessments                                                 |                      |           ✔            |       ✔       |        ✔        |    ✔    |                               |             |              |                    |                        |
+| `assessment.submit` – Submit assessments for review                                                   |                      |           ✔            |       ✔       |        ✔        |    ✔    |                               |             |              |                    |                        |
+| `assessment.review` – Review, return and comment on assessments                                       |                      |           ✔            |       ✔       |        ✔        |         |                               |             |              |                    |                        |
+| `assessment.calibrate` – Run calibration sessions and propose / decide calibration changes            |                      |           ✔            |       ✔       |                 |         |                               |             |              |                    |                        |
+| `assessment.approve` – Approve assessments                                                            |                      |           ✔            |       ✔       |                 |         |                               |             |              |                    |                        |
+| `assessment.lock` – Lock approved assessments                                                         |                      |           ✔            |               |                 |         |                               |             |              |                    |                        |
+| `assessment.override.request` – Request a manual override of a calculated composite rating            |                      |           ✔            |       ✔       |                 |         |                               |             |              |                    |                        |
+| `assessment.override.approve` – Approve composite rating overrides                                    |                      |           ✔            |               |                 |         |                               |             |              |                    |                        |
+| `plan.view` – View approved annual audit plans                                                        |                      |           ✔            |       ✔       |        ✔        |    ✔    |                               |             |              |         ✔          |           ✔            |
+| `plan.view.draft` – View draft / in-review annual audit plans                                         |                      |           ✔            |       ✔       |        ✔        |    ✔    |                               |             |              |                    |                        |
+| `plan.create` – Generate and revise annual audit plans                                                |                      |           ✔            |       ✔       |                 |         |                               |             |              |                    |                        |
+| `plan.edit` – Edit annual audit plan items                                                            |                      |           ✔            |       ✔       |        ✔        |         |                               |             |              |                    |                        |
+| `plan.review` – Move annual audit plans through review                                                |                      |           ✔            |       ✔       |                 |         |                               |             |              |                    |                        |
+| `plan.approve` – Approve annual audit plans                                                           |                      |           ✔            |               |                 |         |                               |             |              |                    |                        |
+| `plan.export` – Export annual audit plans                                                             |                      |           ✔            |       ✔       |                 |         |                               |             |              |                    |                        |
+| `config.view` – View risk configuration (categories, scales, scoring rules)                           |          ✔           |           ✔            |       ✔       |        ✔        |    ✔    |                               |             |              |                    |                        |
+| `config.manage` – Manage risk categories, scales, scoring rules and workflow settings                 |                      |           ✔            |               |                 |         |                               |             |              |                    |                        |
+| `attachment.view` – View / download attachments of accessible records                                 |                      |           ✔            |       ✔       |        ✔        |    ✔    |                               |             |              |         ✔          |                        |
+| `attachment.upload` – Upload attachments and evidence                                                 |                      |           ✔            |       ✔       |        ✔        |    ✔    |                               |             |              |                    |                        |
+| `auditlog.view` – View the immutable audit log                                                        |          ✔           |           ✔            |               |                 |         |                               |             |              |                    |                        |
+| `auditlog.export` – Export the immutable audit log                                                    |                      |           ✔            |               |                 |         |                               |             |              |                    |                        |
+| `admin.users` – Administer users and role assignments                                                 |          ✔           |                        |               |                 |         |                               |             |              |                    |                        |
+| `admin.roles` – Administer roles and role permissions                                                 |          ✔           |                        |               |                 |         |                               |             |              |                    |                        |
+| `admin.access_review` – Run access reviews and manage access grants                                   |          ✔           |           ✔            |               |                 |         |                               |             |              |                    |                        |
+| `admin.modules.view` – View feature modules and integrations status                                   |          ✔           |                        |               |                 |         |                               |             |              |                    |                        |
 
 ## Resource-level rules (applied on top of permissions)
 

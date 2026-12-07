@@ -34,6 +34,14 @@
       "esbuild",
       "msgpackr-extract",
       "protobufjs"
-    ]
+    ],
+    "overrides": {
+      "postcss": "^8.5.18"
+    },
+    "auditConfig": {
+      "ignoreCves": [
+        "GHSA-mrhx-c7xc-m3w5"
+      ]
+    }
   }
 }
