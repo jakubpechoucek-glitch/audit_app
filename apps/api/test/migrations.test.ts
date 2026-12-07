@@ -2,6 +2,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { Client, Pool } from 'pg';
 import { runMigrations } from '../src/db/migrate';
 import { uuidv7 } from '../src/common/uuid';
+import { GENESIS_HASH, computeEventHash, type HashableEvent } from '@audit/audit-logging';
 
 const app = new Pool({ connectionString: process.env.DATABASE_URL });
 afterAll(() => app.end());
@@ -37,8 +38,21 @@ describe('migrations', () => {
 });
 
 describe('append-only audit_events (database level)', () => {
-  const insert = (c: Pool | Client, id = uuidv7()) =>
-    c.query(`INSERT INTO audit_events (id, occurred_at, action, prev_hash, event_hash) VALUES ($1, now(), 'TEST', $2, $3)`, [id, '0'.repeat(64), id.replace(/-/g, '').padEnd(64, '0')]);
+  /** Appends a VALID chained event so that chain verification in later test files stays meaningful. */
+  const insert = async (c: Pool) => {
+    const k = await c.connect();
+    try {
+      await k.query('BEGIN');
+      await k.query('SELECT pg_advisory_xact_lock(727275)');
+      const last = (await k.query('SELECT event_hash FROM audit_events ORDER BY seq DESC LIMIT 1')).rows[0];
+      const prev = (last?.event_hash as string | undefined) ?? GENESIS_HASH;
+      const ev: HashableEvent = { id: uuidv7(), occurredAt: new Date().toISOString(), actorUserId: null, actorSubject: null, impersonatorUserId: null, action: 'MIGRATION_TEST', entityType: null, entityId: null, entityVersion: null, before: null, after: null, changedFields: [], reason: null, correlationId: null, sourceIp: null, userAgent: null, sourceApp: 'api', metadata: {} };
+      await k.query(`INSERT INTO audit_events (id, occurred_at, action, source_app, metadata, prev_hash, event_hash) VALUES ($1,$2,$3,'api','{}',$4,$5)`, [ev.id, ev.occurredAt, ev.action, prev, computeEventHash(prev, ev)]);
+      await k.query('COMMIT');
+    } finally {
+      k.release();
+    }
+  };
 
   it('app role can INSERT', async () => {
     await insert(app);
