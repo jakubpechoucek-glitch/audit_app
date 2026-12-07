@@ -46,6 +46,17 @@ test.describe('access and navigation', () => {
     await expect(page.getByRole('heading', { name: 'Audit universe' })).toBeVisible();
   });
 
+  test('in-app help shows the guide for the signed-in role with screenshots', async ({ page }) => {
+    await signInAs(page, 'Auditor');
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Help' }).click();
+    await expect(page.getByRole('heading', { name: 'Guide: Auditor' })).toBeVisible();
+    const img = page.locator('article img').first();
+    await expect(img).toBeVisible();
+    await expect
+      .poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0))
+      .toBe(true);
+  });
+
   test('system administrator manages users but has no audit content', async ({ page }) => {
     await signInAs(page, 'System Administrator');
     await page.goto('/admin/users');

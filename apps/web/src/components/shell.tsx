@@ -21,6 +21,7 @@ const NAV: Array<{ href: string; label: string; perm?: string | string[] }> = [
   { href: '/config', label: 'Configuration', perm: 'config.view' },
   { href: '/admin/users', label: 'Users & access', perm: 'admin.users' },
   { href: '/admin/modules', label: 'Modules', perm: 'admin.modules.view' },
+  { href: '/help', label: 'Help' },
 ];
 
 export function Shell({ children }: { children: React.ReactNode }) {

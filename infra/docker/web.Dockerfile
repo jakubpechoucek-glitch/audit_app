@@ -13,6 +13,8 @@ COPY packages/contracts/package.json packages/contracts/
 RUN pnpm install --frozen-lockfile --filter @audit/web...
 COPY packages packages
 COPY apps/web apps/web
+COPY docs/guides docs/guides
+COPY scripts/sync-guides.mjs scripts/sync-guides.mjs
 RUN pnpm --filter @audit/contracts build && pnpm --filter @audit/web build
 
 FROM node:22-alpine AS runtime
