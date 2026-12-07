@@ -1,10 +1,10 @@
 'use client';
 import { Alert, Button, cn } from '@audit/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bell } from 'lucide-react';
+import { Bell, Menu, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import { useCan, useMe } from '@/lib/auth';
 import { fmtDateTime } from '@/lib/format';
@@ -29,6 +29,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const router = useRouter();
   const qc = useQueryClient();
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => setMenuOpen(false), [path]); // close the drawer after navigating
   const cfg = useQuery({ queryKey: ['auth-config'], queryFn: () => api<any>('/auth/config') });
   const inbox = useQuery({
     queryKey: ['inbox-count'],
@@ -54,11 +56,26 @@ export function Shell({ children }: { children: React.ReactNode }) {
           {cfg.data.devAuthWarning}
         </div>
       )}
-      <header className="flex items-center justify-between border-b bg-primary px-4 py-2 text-primary-foreground">
-        <span className="font-semibold">Internal Audit Management Platform</span>
-        <div className="flex items-center gap-3 text-sm">
+      <header className="flex items-center justify-between gap-2 border-b bg-primary px-3 py-2 text-primary-foreground md:px-4">
+        <div className="flex min-w-0 items-center gap-2">
+          <button
+            type="button"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+            aria-controls="main-nav"
+            className="rounded p-1 hover:bg-white/10 md:hidden"
+            onClick={() => setMenuOpen((o) => !o)}
+          >
+            {menuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
+          <span className="truncate font-semibold">
+            <span className="md:hidden">Audit Platform</span>
+            <span className="hidden md:inline">Internal Audit Management Platform</span>
+          </span>
+        </div>
+        <div className="flex shrink-0 items-center gap-2 text-sm md:gap-3">
           <Notifications />
-          <span title={me.roles.join(', ')}>
+          <span title={me.roles.join(', ')} className="hidden md:inline">
             {me.displayName} <span className="opacity-75">· {me.roles.join(', ') || 'no role'}</span>
           </span>
           <Button size="sm" variant="secondary" onClick={logout}>
@@ -67,7 +84,29 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <div className="flex">
-        <nav aria-label="Main" className="w-52 shrink-0 border-r bg-muted/40 p-2">
+        {menuOpen && (
+          <div
+            className="fixed inset-0 z-30 bg-black/40 md:hidden"
+            aria-hidden
+            onClick={() => setMenuOpen(false)}
+          />
+        )}
+        <nav
+          id="main-nav"
+          aria-label="Main"
+          className={cn(
+            'w-52 shrink-0 border-r bg-muted/40 p-2',
+            // phones: slide-over drawer under the header; ≥ md: permanent sidebar
+            menuOpen
+              ? 'fixed bottom-0 left-0 top-[4.75rem] z-40 block w-64 overflow-y-auto bg-background shadow-xl'
+              : 'hidden',
+            'md:static md:block md:w-52 md:bg-muted/40 md:shadow-none',
+          )}
+        >
+          <div className="mb-2 border-b px-3 pb-2 text-xs md:hidden">
+            <p className="font-medium">{me.displayName}</p>
+            <p className="text-muted-foreground">{me.roles.join(', ') || 'no role'}</p>
+          </div>
           <ul className="space-y-0.5">
             {NAV.filter((n) => !n.perm || can(n.perm)).map((n) => {
               const active = n.href === '/' ? path === '/' : path.startsWith(n.href);
@@ -96,7 +135,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             })}
           </ul>
         </nav>
-        <main id="main" className="min-w-0 flex-1 p-5">
+        <main id="main" className="min-w-0 flex-1 p-3 md:p-5">
           {children}
         </main>
       </div>

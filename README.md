@@ -71,5 +71,5 @@ pnpm openapi                     # regenerates docs/openapi.json
 ## Known limitations (honest status)
 
 Not exercised in the authoring environment: Docker/compose builds and the AI `mock` provider path. BullMQ/Redis was tested
-locally; S3-compatible storage and ClamAV integration tests exist but could only run in CI (no such services in the authoring sandbox). The web app is covered by 13 Playwright tests (`pnpm --filter @audit/web e2e`, after `bash scripts/e2e-prepare.sh`).
+locally; S3-compatible storage and ClamAV integration tests exist but could only run in CI (no such services in the authoring sandbox). The web app is covered by 17 Playwright tests (incl. a 390 px phone layout) (`pnpm --filter @audit/web e2e`, after `bash scripts/e2e-prepare.sh`).
 Details: [requirements-traceability](docs/requirements-traceability.md).

@@ -1,7 +1,7 @@
 # Requirements traceability
 
 Legend: ✅ implemented & automatically tested · 🟡 implemented, partly tested / manually smoke-tested · ⚪ stub / documented only · ❌ not done.
-Tests: `apps/api/test/*`, `apps/api/src/**/*.test.ts` (105 tests). Web UI covered by 13 Playwright tests (`apps/web/e2e`, run in CI).
+Tests: `apps/api/test/*`, `apps/api/src/**/*.test.ts` (105 tests). Web UI covered by 17 Playwright tests (`apps/web/e2e`, run in CI; includes phone layout).
 
 | Area                          | Requirement                                                                                     | Status         | Evidence                                                                                                            |
 | ----------------------------- | ----------------------------------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------- |

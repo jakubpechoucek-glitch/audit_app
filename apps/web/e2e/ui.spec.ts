@@ -172,3 +172,46 @@ test.describe('universe', () => {
     await expect(page.getByText('Fictional Customer Data Platform')).toHaveCount(0);
   });
 });
+
+test.describe('phone layout (390 px)', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('menu opens as a drawer, navigates and closes', async ({ page }) => {
+    await signInAs(page, 'Head of Internal Audit');
+    await expect(page.getByRole('navigation', { name: 'Main' })).toBeHidden();
+    await page.getByRole('button', { name: 'Open menu' }).click();
+    await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+    await page.getByRole('link', { name: 'Annual plan' }).click();
+    await expect(page.getByRole('navigation', { name: 'Main' })).toBeHidden();
+    await expect(page.getByRole('heading', { name: 'Annual audit plans' })).toBeVisible();
+  });
+
+  test('key pages do not scroll sideways', async ({ page }) => {
+    await signInAs(page, 'Head of Internal Audit');
+    for (const url of ['/', '/cycles', '/universe', '/assessments', '/audit-log', '/config', '/plans']) {
+      await page.goto(url);
+      await expect(page.getByRole('main')).toBeVisible();
+      await page.waitForTimeout(800);
+      // content must fit the screen; wide tables scroll inside their own container (the page itself never scrolls sideways)
+      const widths = await page.evaluate(() => ({
+        body: document.body.scrollWidth,
+        main: document.querySelector('main')!.scrollWidth,
+        overflowX: getComputedStyle(document.body).overflowX,
+      }));
+      expect(widths.body, `${url} body is wider than the screen`).toBeLessThanOrEqual(391);
+      expect(widths.main, `${url} main is wider than the screen`).toBeLessThanOrEqual(391);
+      expect(widths.overflowX).toBe('hidden');
+    }
+  });
+
+  test('assessment editor works on a phone: edit a category and see it saved', async ({ page }) => {
+    await signInAs(page, 'Auditor');
+    await page.goto('/assessments');
+    await page
+      .getByRole('link', { name: /Fictional Customer Data Platform/ })
+      .first()
+      .click();
+    await page.getByLabel('Control rationale').fill(`Phone edit ${Date.now()}`);
+    await expect(page.getByText('All changes saved')).toBeVisible({ timeout: 15_000 });
+  });
+});

@@ -22,6 +22,7 @@
   --ring: 221 80% 45%;
 }
 body {
+  overflow-x: hidden; /* phones: never scroll the whole page sideways; wide tables scroll inside their own container */
   @apply bg-background text-foreground antialiased;
 }
 :focus-visible {

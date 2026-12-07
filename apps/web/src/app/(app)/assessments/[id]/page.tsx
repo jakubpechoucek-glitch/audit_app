@@ -310,8 +310,8 @@ export default function AssessmentPage() {
                     </CardContent>
                   </Card>
                 ))}
-                <Card className="md:col-span-3">
-                  <CardContent className="flex items-center gap-2 p-3 text-sm">
+                <Card className="col-span-2 md:col-span-3">
+                  <CardContent className="flex flex-wrap items-center gap-2 p-3 text-sm">
                     <span>Calculated</span>
                     <RatingBadge
                       code={a.calculated_composite_code}
@@ -324,7 +324,7 @@ export default function AssessmentPage() {
                     )}
                   </CardContent>
                 </Card>
-                <Card className="md:col-span-3">
+                <Card className="col-span-2 md:col-span-3">
                   <CardContent className="p-3 text-sm">
                     Scoring rules: {a.ruleSet.name} v{a.ruleSet.version} · calc. rule{' '}
                     {a.ruleSet.calculationRuleVersion} · {label(a.ruleSet.strategy)}
