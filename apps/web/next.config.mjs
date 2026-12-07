@@ -19,6 +19,7 @@ const csp = [
 /** @type {import('next').NextConfig} */
 export default {
   output: 'standalone',
+  outputFileTracingRoot: new URL('../../', import.meta.url).pathname,
   reactStrictMode: true,
   poweredByHeader: false,
   transpilePackages: ['@audit/ui'],

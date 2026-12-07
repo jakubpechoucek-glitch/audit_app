@@ -1,0 +1,34 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions: { contents: read }
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+    env:
+      TEST_ADMIN_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: PGHOST=localhost PGUSER=postgres bash scripts/setup-local-db.sh
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm --filter @audit/api test:coverage
+      - run: pnpm build
+      - run: pnpm audit --prod --audit-level=high
+      - run: bash scripts/sbom.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: sbom, path: sbom/ }
