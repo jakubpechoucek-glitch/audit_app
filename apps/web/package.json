@@ -8,7 +8,8 @@
     "start": "next start -p 3000",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "guides:capture": "playwright test -c guides/playwright.guides.config.ts"
   },
   "dependencies": {
     "@audit/contracts": "workspace:*",

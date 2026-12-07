@@ -61,7 +61,7 @@ pnpm openapi                     # regenerates docs/openapi.json
 
 ## Documentation
 
-[Architecture](docs/architecture.md) · [Domain model + ER](docs/domain-model.md) · [Workflows](docs/workflows.md) ·
+**[Role guides with screenshots](docs/guides/README.md)** · [Architecture](docs/architecture.md) · [Domain model + ER](docs/domain-model.md) · [Workflows](docs/workflows.md) ·
 [Security](docs/security.md) · [Threat model](docs/threat-model.md) · [Audit logging](docs/audit-logging.md) ·
 [Authentication](docs/authentication.md) · [Authorization matrix](docs/authorization-matrix.md) ·
 [Data retention](docs/data-retention.md) · [Deployment](docs/deployment.md) · [Backup/restore](docs/backup-restore.md) ·
