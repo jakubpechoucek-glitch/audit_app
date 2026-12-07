@@ -24,7 +24,7 @@ export class FsStorage implements StorageAdapter {
     if (!p.startsWith(this.root + path.sep)) throw new Error('Invalid storage key');
     return p;
   }
-  async put(key: string, body: Buffer) { const f = this.file(key); await fs.mkdir(path.dirname(f), { recursive: true }); await fs.writeFile(f, body, { mode: 0o600 }); return {}; }
+  async put(key: string, body: Buffer, _contentType?: string) { const f = this.file(key); await fs.mkdir(path.dirname(f), { recursive: true }); await fs.writeFile(f, body, { mode: 0o600 }); return {}; }
   async get(key: string) { return fs.readFile(this.file(key)); }
   async delete(key: string) { await fs.rm(this.file(key), { force: true }); }
 }
