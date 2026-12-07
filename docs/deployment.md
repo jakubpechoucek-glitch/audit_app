@@ -17,7 +17,7 @@
 
 ## Render (demo / evaluation only)
 
-`render.yaml` is a Blueprint for a **demo with fictional data**: Postgres (`basic-256mb`), `audit-api` and `audit-web` (Docker, free plan –
+`render.yaml` is a Blueprint for a **demo with fictional data**: Postgres (`basic-256mb`), `audit-api` and `audit-web` (Docker, `starter` plan, always on; the free plan has no private network, so the web service cannot reach the API) –
 they sleep when idle and cold-start in about a minute). `infra/docker/render-start.sh` creates the least-privilege `audit_app` role from
 the single owner login Render provides, runs migrations, loads reference + demo data and starts the API.
 

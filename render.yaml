@@ -13,7 +13,7 @@ services:
     name: audit-api
     runtime: docker
     region: frankfurt
-    plan: free
+    plan: starter # always on; free instances sleep and have no private network (the web service reaches the API over it)
     dockerfilePath: ./infra/docker/api.Dockerfile
     dockerContext: .
     dockerCommand: sh /app/render-start.sh
@@ -48,7 +48,7 @@ services:
     name: audit-web
     runtime: docker
     region: frankfurt
-    plan: free
+    plan: starter # always on; free instances sleep and have no private network (the web service reaches the API over it)
     dockerfilePath: ./infra/docker/web.Dockerfile
     dockerContext: .
     envVars:
