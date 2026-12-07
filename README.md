@@ -40,7 +40,7 @@ pnpm dev                        # api :4000, web :3000
 
 ```bash
 pnpm format:check && pnpm lint && pnpm typecheck
-pnpm test                        # needs the audit_test DB (pnpm db:setup-local); 103 API tests incl. 14-step E2E
+pnpm test                        # needs the audit_test DB (pnpm db:setup-local); 105 API tests incl. 14-step E2E
 pnpm --filter @audit/api test:coverage   # ≈83 % overall, 100 % of src/domain
 pnpm openapi                     # regenerates docs/openapi.json
 ```

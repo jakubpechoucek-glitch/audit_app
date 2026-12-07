@@ -1,7 +1,7 @@
 # Requirements traceability
 
 Legend: ✅ implemented & automatically tested · 🟡 implemented, partly tested / manually smoke-tested · ⚪ stub / documented only · ❌ not done.
-Tests: `apps/api/test/*`, `apps/api/src/**/*.test.ts` (103 tests). Web UI verified by a Playwright smoke run (no committed UI tests).
+Tests: `apps/api/test/*`, `apps/api/src/**/*.test.ts` (105 tests). Web UI verified by a Playwright smoke run (no committed UI tests).
 
 | Area | Requirement | Status | Evidence |
 |---|---|---|---|
@@ -15,9 +15,9 @@ Tests: `apps/api/test/*`, `apps/api/src/**/*.test.ts` (103 tests). Web UI verifi
 | | Dev IdP restricted to dev/test, warning banner | ✅ | `auth.test.ts`, UI |
 | | RBAC + resource-level authz, 404/403 policy | ✅ | `entities.test.ts`, `e2e-planning.test.ts` |
 | | SoD, admin self-protection | ✅ | `admin.test.ts`, `plans.test.ts`, `assessments.test.ts` |
-| | CSRF, rate limits, security headers, body limits | 🟡 | CSRF/rate-limit in `auth.test.ts`; headers not asserted in tests |
+| | CSRF, rate limits, security headers, body limits | 🟡 | CSRF in `auth.test.ts`; **rate limits and security headers not asserted in tests** |
 | | Idempotency, optimistic locking | ✅ | entities/assessments/plans tests |
-| Audit | Immutable hash-chained audit log, verify, denials logged | ✅ | E2E steps 13–14; **corruption-detection test missing** |
+| Audit | Immutable hash-chained audit log, verify, denials logged | ✅ | `audit-integrity.test.ts`, E2E steps 13–14 |
 | Universe | CRUD, versions, classification, import/export | ✅ | `entities.test.ts` |
 | Risk config | 14 categories, versioned rule sets, DEMO matrix + provenance, activation approval | ✅ | `scoring.test.ts`, `assessments.test.ts` |
 | Assessments | Category editor, scoring, validation, autosave, optimistic conflicts | ✅ API / 🟡 UI | `assessments.test.ts`; UI smoke |
@@ -33,10 +33,10 @@ Tests: `apps/api/test/*`, `apps/api/src/**/*.test.ts` (103 tests). Web UI verifi
 | AI | Disabled by default; advisory only | 🟡 | disabled path tested; mock provider not |
 | UX | All required screens present | 🟡 | build + Playwright smoke of main routes; no a11y audit |
 | Data | Sanitized demo seed (fictional only), production guard | ✅ | seed CLI, E2E |
-| Tests | Unit + integration + 14-step E2E, ≥ 80 % domain coverage | ✅ | 103 tests; coverage 83 % overall / 100 % domain |
+| Tests | Unit + integration + 14-step E2E, ≥ 80 % domain coverage | ✅ | 105 tests; coverage 83 % overall / 100 % domain |
 | Docs | Full set | ✅ | `docs/` |
 | Constraints | `/references` git-ignored, no external sends, no invented approvals | ✅ | `.gitignore`, [business-confirmations](business-confirmations.md) |
 
 ## Not done / next
-UI automated tests (Playwright suite in CI), audit-corruption test, compose/image verification, BullMQ/S3/ClamAV integration tests,
+UI automated tests (Playwright suite in CI), rate-limit/header tests, compose/image verification, BullMQ/S3/ClamAV integration tests,
 nonce-based CSP, external anchoring of audit hashes, email notifications, PDF export.

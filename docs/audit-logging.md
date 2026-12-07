@@ -7,8 +7,8 @@ Table `audit_events` (append-only; `UPDATE/DELETE/TRUNCATE` blocked by triggers 
 
 **Hash chain:** `event_hash = SHA-256(prev_hash ‖ canonicalJson(event))` (`computeEventHash`) (`packages/audit-logging`, keys sorted, stable timestamps).
 Writes take a transaction-level advisory lock so the chain is linear. `GET /api/audit-events/verify` recomputes the chain and
-reports the first broken sequence number; the UI exposes *Verify hash chain*. Tests confirm that UPDATE on `audit_events` is rejected for the application role and that the chain verifies end to end (E2E step 14).
-A test that deliberately corrupts a row and asserts detection by `verify` is **not yet written** (backlog).
+reports the first broken sequence number; the UI exposes *Verify hash chain*. Tests confirm that UPDATE/DELETE/TRUNCATE on `audit_events` are rejected for the application role and that the chain verifies end to end (E2E step 14).
+`test/audit-integrity.test.ts` deliberately corrupts a row (as the schema owner with triggers disabled), asserts `verify` reports the exact `seq` with `HASH_MISMATCH`, then restores it.
 
 **What is logged:** authentication events, every state transition, create/update/delete of business records (with before/after),
 overrides and approvals, calibration changes, plan changes/exports, attachment upload/download/delete/scan results,
