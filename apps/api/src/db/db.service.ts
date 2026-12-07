@@ -60,3 +60,6 @@ export class DbService implements OnApplicationShutdown {
 }
 
 export type Row = Record<string, any>;
+
+/** Adapts DbService to the pg-like `{ rows }` shape used by seed helpers. */
+export const asQueryable = (db: DbService) => ({ query: async (sql: string, params: unknown[] = []) => ({ rows: await db.query(sql, params) }) });

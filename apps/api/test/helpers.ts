@@ -2,7 +2,9 @@ import 'reflect-metadata';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import { createApp } from '../src/bootstrap';
-import { DbService } from '../src/db/db.service';
+import { DbService, asQueryable } from '../src/db/db.service';
+import { insertRuleSet } from '../src/config/rule-set.repo';
+import { demoRuleSet } from '../src/domain/demo-rules';
 import { uuidv7 } from '../src/common/uuid';
 
 export interface Client {
@@ -68,6 +70,22 @@ export class TestApp {
   }
   anonymous() {
     return request(this.server);
+  }
+  /** Creates an ACTIVE rule set from the demo configuration; `demo=false` simulates an approved production set. */
+  async ruleSet(demo: boolean, name = uniq(demo ? 'DEMO' : 'PROD')) {
+    return insertRuleSet(asQueryable(this.db), { ...demoRuleSet(), name, isDemo: demo }, { status: 'ACTIVE', createdBy: null });
+  }
+  /** Creates a cycle through the API as `head` and moves it to the given status. */
+  async cycle(head: Client, opts: { year: number; ruleSetId: string; isProduction?: boolean; to?: 'DATA_COLLECTION' | 'CALIBRATION' }) {
+    const r = await head.post('/api/cycles', { year: opts.year, name: `Cycle ${opts.year}`, scoringRuleSetId: opts.ruleSetId, isProduction: opts.isProduction ?? false });
+    if (r.status !== 201) throw new Error(`cycle create failed ${JSON.stringify(r.body)}`);
+    let c = r.body;
+    for (const a of opts.to === 'CALIBRATION' ? ['start_collection', 'start_calibration'] : opts.to ? ['start_collection'] : []) {
+      const t = await head.post(`/api/cycles/${c.id}/transition`, { action: a, expectedVersion: c.version });
+      if (t.status !== 200) throw new Error(`cycle transition failed ${JSON.stringify(t.body)}`);
+      c = t.body;
+    }
+    return c as { id: string; version: number; status: string };
   }
   async department(code: string, name = code, kind = 'DEPARTMENT') {
     const r = await this.db.maybeOne('SELECT id FROM departments WHERE code=$1', [code]);

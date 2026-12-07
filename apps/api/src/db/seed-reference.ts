@@ -79,7 +79,7 @@ const PLAN: T[] = [
   ['reject', 'PENDING_APPROVAL', 'REVIEW', null, { via: true, comment: true }],
 ];
 const STEPS: Record<string, Array<[string, string, string, string]>> = {
-  ASSESSMENT: [['ASSESSMENT', '1', 'Assessment approval', 'assessment.approve']],
+  ASSESSMENT: [['ASSESSMENT', '1', 'Assessment approval', 'assessment.approve'], ['COMPOSITE_OVERRIDE', '1', 'Composite rating override approval', 'assessment.override.approve']],
   CYCLE: [['CYCLE', '1', 'Head of Internal Audit approval', 'cycle.approve']],
   PLAN: [['PLAN_VERSION', '1', 'Head of Internal Audit approval', 'plan.approve']],
 };
