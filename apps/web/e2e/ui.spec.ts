@@ -37,6 +37,15 @@ test.describe('access and navigation', () => {
     await expect(page.getByText('You do not have permission to view this.')).toBeVisible();
   });
 
+  test('business roles reach their own entities through the menu', async ({ page }) => {
+    await signInAs(page, 'Action Owner');
+    await page
+      .getByRole('navigation', { name: 'Main' })
+      .getByRole('link', { name: 'Audit universe' })
+      .click();
+    await expect(page.getByRole('heading', { name: 'Audit universe' })).toBeVisible();
+  });
+
   test('system administrator manages users but has no audit content', async ({ page }) => {
     await signInAs(page, 'System Administrator');
     await page.goto('/admin/users');

@@ -9,10 +9,10 @@ import { api } from '@/lib/api';
 import { useCan, useMe } from '@/lib/auth';
 import { fmtDateTime } from '@/lib/format';
 
-const NAV: Array<{ href: string; label: string; perm?: string }> = [
+const NAV: Array<{ href: string; label: string; perm?: string | string[] }> = [
   { href: '/', label: 'Dashboard', perm: 'dashboard.view' },
   { href: '/cycles', label: 'Audit cycles', perm: 'cycle.view' },
-  { href: '/universe', label: 'Audit universe', perm: 'universe.view.all' },
+  { href: '/universe', label: 'Audit universe', perm: ['universe.view.all', 'universe.view.own'] },
   { href: '/assessments', label: 'Risk assessments', perm: 'assessment.view' },
   { href: '/calibration', label: 'Calibration', perm: 'assessment.review' },
   { href: '/approvals', label: 'Approvals' },
@@ -108,7 +108,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <p className="text-muted-foreground">{me.roles.join(', ') || 'no role'}</p>
           </div>
           <ul className="space-y-0.5">
-            {NAV.filter((n) => !n.perm || can(n.perm)).map((n) => {
+            {NAV.filter((n) => !n.perm || [n.perm].flat().some((p) => can(p))).map((n) => {
               const active = n.href === '/' ? path === '/' : path.startsWith(n.href);
               return (
                 <li key={n.href}>

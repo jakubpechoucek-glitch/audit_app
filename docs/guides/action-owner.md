@@ -13,7 +13,7 @@ you see very little. Later phases (engagements, issues, actions) will add your w
 
 ![Own entities in the universe](img/action-owner/02-universe-own.png)
 
-You can see entities you own or are responsible for (read-only).
+Use **Audit universe** in the menu. It lists only entities you own, are responsible for, or were explicitly granted (read-only).
 
 ## What is blocked
 
