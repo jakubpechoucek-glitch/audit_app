@@ -5,17 +5,17 @@ import { ClamAvScanner } from '../../src/attachments/scanner';
 import { S3Storage } from '../../src/attachments/storage';
 
 // Real services, supplied by CI (see .github/workflows/ci.yml):
-//   INTEGRATION_S3_ENDPOINT=http://localhost:9000  (MinIO, minioadmin/minioadmin)
+//   INTEGRATION_S3_ENDPOINT=http://localhost:9090  (adobe/s3mock; any credentials)
 //   INTEGRATION_CLAMAV_HOST=localhost  INTEGRATION_CLAMAV_PORT=3310
 const S3 = process.env.INTEGRATION_S3_ENDPOINT;
 const CLAM = process.env.INTEGRATION_CLAMAV_HOST;
 const EICAR = Buffer.from('X5O!P%@AP[4\\PZX54(P^)7CC)7}$' + 'EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*');
 
-describe.skipIf(!S3)('S3 / MinIO storage adapter (real service)', () => {
+describe.skipIf(!S3)('S3-compatible storage adapter (real service)', () => {
   const bucket = `it-${randomUUID().slice(0, 8)}`;
   let storage: S3Storage;
   beforeAll(async () => {
-    const creds = { accessKeyId: 'minioadmin', secretAccessKey: 'minioadmin' };
+    const creds = { accessKeyId: 'dev-key', secretAccessKey: 'dev-key' };
     const c = new S3Client({ region: 'us-east-1', endpoint: S3, forcePathStyle: true, credentials: creds });
     try {
       await c.send(new HeadBucketCommand({ Bucket: bucket }));

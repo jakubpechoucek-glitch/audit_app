@@ -24,22 +24,12 @@ services:
       interval: 5s
       retries: 10
 
-  minio:
-    image: quay.io/minio/minio:latest
-    command: server /data --console-address ":9001"
+  # Local S3-compatible store for evidence files (development only; production uses AWS S3 or another managed S3 service).
+  s3:
+    image: adobe/s3mock:latest
     environment:
-      MINIO_ROOT_USER: ${S3_ACCESS_KEY_ID:-minioadmin}
-      MINIO_ROOT_PASSWORD: ${S3_SECRET_ACCESS_KEY:-minioadmin}
-    volumes: ['miniodata:/data']
-    ports: ['9000:9000', '9001:9001']
-
-  minio-init:
-    image: quay.io/minio/mc:latest
-    depends_on: [minio]
-    restart: 'no'
-    entrypoint: >
-      /bin/sh -c "until mc alias set local http://minio:9000 ${S3_ACCESS_KEY_ID:-minioadmin} ${S3_SECRET_ACCESS_KEY:-minioadmin}; do sleep 1; done;
-      mc mb --ignore-existing local/${S3_BUCKET:-audit-evidence}"
+      initialBuckets: ${S3_BUCKET:-audit-evidence}
+    ports: ['9090:9090']
 
   migrate:
     build: { context: ., dockerfile: infra/docker/api.Dockerfile }
@@ -67,6 +57,7 @@ services:
     depends_on:
       seed-reference: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
+      s3: { condition: service_started }
     environment:
       APP_ENV: development
       AUTH_MODE: dev
@@ -77,11 +68,11 @@ services:
       QUEUE_DRIVER: bullmq
       REDIS_URL: redis://redis:6379
       STORAGE_DRIVER: s3
-      S3_ENDPOINT: http://minio:9000
-      S3_SSE: none # local MinIO has no KMS; keep AES256/aws:kms on real S3
+      S3_ENDPOINT: http://s3:9090
+      S3_SSE: none # local S3 mock has no KMS; keep AES256/aws:kms on real S3
       S3_BUCKET: ${S3_BUCKET:-audit-evidence}
-      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-minioadmin}
-      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-minioadmin}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-dev-access-key}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-dev-secret-key}
     ports: ['4000:4000']
 
   # Fictional demo data via the application services:  docker compose --profile seed run --rm seed
@@ -111,4 +102,3 @@ services:
 
 volumes:
   pgdata:
-  miniodata:

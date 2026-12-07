@@ -13,7 +13,7 @@ generation, evidence attachments and role-aware dashboards.
 
 ```bash
 cp .env.example .env            # optional – compose has dev defaults
-docker compose up --build       # postgres, redis, minio, migrate, reference seed, api (:4000), web (:3000)
+docker compose up --build       # postgres, redis, S3 mock, migrate, reference seed, api (:4000), web (:3000)
 docker compose --profile seed run --rm seed   # load the FICTIONAL demo data (dev only)
 open http://localhost:3000      # pick a demo user on the sign-in page
 ```
@@ -71,5 +71,5 @@ pnpm openapi                     # regenerates docs/openapi.json
 ## Known limitations (honest status)
 
 Not exercised in the authoring environment: Docker/compose builds and the AI `mock` provider path. BullMQ/Redis was tested
-locally; S3/MinIO and ClamAV integration tests exist but could only run in CI (no such services in the authoring sandbox). The web app is covered by 13 Playwright tests (`pnpm --filter @audit/web e2e`, after `bash scripts/e2e-prepare.sh`).
+locally; S3-compatible storage and ClamAV integration tests exist but could only run in CI (no such services in the authoring sandbox). The web app is covered by 13 Playwright tests (`pnpm --filter @audit/web e2e`, after `bash scripts/e2e-prepare.sh`).
 Details: [requirements-traceability](docs/requirements-traceability.md).

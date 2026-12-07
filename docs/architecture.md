@@ -6,7 +6,7 @@ flowchart LR
   Web -->|/api/* rewrite| API[NestJS API :4000]
   API --> PG[(PostgreSQL 16)]
   API -.optional.-> Redis[(Redis / BullMQ)]
-  API -.optional.-> S3[(S3 / MinIO)]
+  API -.optional.-> S3[(S3-compatible)]
   API -.optional.-> AV[ClamAV]
   API -.optional.-> IdP[Entra ID OIDC]
   Migrate[migrate job: audit_migrator role] --> PG
