@@ -1,6 +1,7 @@
 'use client';
 import { Alert, Button, Card, CardContent, CardHeader, CardTitle } from '@audit/ui';
 import { useQuery } from '@tanstack/react-query';
+import { ShieldCheck } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { api, ApiError } from '@/lib/api';
@@ -24,8 +25,14 @@ function Login() {
     }
   };
   return (
-    <main className="mx-auto mt-16 max-w-xl space-y-4 p-4">
-      <h1 className="text-2xl font-semibold">Internal Audit Management Platform</h1>
+    <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center space-y-5 p-4">
+      <div className="space-y-3 text-center">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-white shadow-lg shadow-indigo-500/30">
+          <ShieldCheck className="h-7 w-7" aria-hidden />
+        </span>
+        <h1 className="text-2xl font-semibold tracking-tight">Internal Audit Management Platform</h1>
+        <p className="text-sm text-muted-foreground">Annual risk-based audit planning</p>
+      </div>
       {cfg.data?.devAuthWarning && (
         <Alert tone="danger" title={cfg.data.devAuthWarning}>
           This identity provider exists for local development only and cannot be enabled in production.
@@ -58,7 +65,10 @@ function Login() {
             )}
             <ul className="space-y-2">
               {users.data?.map((u) => (
-                <li key={u.id} className="flex items-center justify-between gap-2 rounded border p-2">
+                <li
+                  key={u.id}
+                  className="flex items-center justify-between gap-3 rounded-xl border bg-background p-3 transition-colors hover:bg-accent/40"
+                >
                   <span className="text-sm">
                     <b>{u.display_name}</b>
                     <br />

@@ -49,8 +49,8 @@ function Guide({ file }: { file: string }) {
               <table className="w-full border-collapse text-left text-xs" {...p} />
             </div>
           ),
-          th: (p) => <th className="border border-slate-300 bg-slate-100 px-2 py-1 font-semibold" {...p} />,
-          td: (p) => <td className="border border-slate-300 px-2 py-1 align-top" {...p} />,
+          th: (p) => <th className="border border-border bg-muted px-2 py-1.5 font-semibold" {...p} />,
+          td: (p) => <td className="border border-border px-2 py-1.5 align-top" {...p} />,
           h1: (p) => <h2 className="text-xl font-semibold" {...p} />,
           h2: (p) => <h3 className="mt-6 text-lg font-semibold" {...p} />,
           h3: (p) => <h4 className="mt-4 font-semibold" {...p} />,
@@ -61,7 +61,7 @@ function Guide({ file }: { file: string }) {
               src={typeof src === 'string' && src.startsWith('img/') ? `/guides/${src}` : src}
               alt={alt ?? ''}
               loading="lazy"
-              className="my-2 max-w-full rounded border border-slate-300"
+              className="my-2 max-w-full rounded-xl border border-border shadow-sm"
             />
           ),
           a: ({ href, children }) => {
@@ -108,8 +108,10 @@ function HelpInner() {
           <Link
             key={g.file}
             href={`/help?guide=${g.file}`}
-            className={`rounded border px-2 py-1 text-xs ${
-              current?.file === g.file ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300'
+            className={`rounded-full border px-3 py-1.5 text-xs font-medium ${
+              current?.file === g.file
+                ? 'border-primary bg-primary text-primary-foreground shadow-sm'
+                : 'border-border bg-card hover:bg-accent'
             }`}
           >
             {g.title}
